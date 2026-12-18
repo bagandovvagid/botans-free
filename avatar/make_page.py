@@ -25,12 +25,12 @@ function shot(n, size, mode) {
 	window.FOV = window.ORBITS ? 0.5 : 0.39;
 	window.SIZE = size;
 	const p = n / (__LOOP__ * __FPS__);
-	const a = p * Math.PI * 4;            // два оборота за видео
+	const a = p * Math.PI * 2;
 	const { look, spin, scene } = window.bfHero;
-	const turn = a - 0.36 * Math.sin(2 * a); // медленнее анфас, быстрее ребром
-	look.yaw = 0.3 * Math.sin(a);           // от него зависят тени между витками
-	look.pitch = 0.1 + 0.07 * Math.sin(a);
-	spin.angle = turn - look.yaw;
+	// Парит, как на сайте без курсора: те же углы, одно покачивание за видео.
+	look.yaw = 0.42 * Math.sin(a);
+	look.pitch = 0.14 * Math.sin(a + 1);
+	spin.angle = 0;
 	scene.draw(p * __LOOP__, 1);
 	if (out.width !== size) { out.width = size; out.height = size; }
 	const c = out.getContext('2d');
@@ -61,9 +61,6 @@ def main() -> None:
     swap("uTime * 0.2)", f"uTime * {2 / LOOP:.7f})")
     swap("uTime * 4.0", f"uTime * {6 * 6.283185307 / LOOP:.7f}")
     swap("uTime * (uMode < 0.5 ? 0.05 : -0.04)", f"uTime * (uMode < 0.5 ? {1 / LOOP:.7f} : -{1 / LOOP:.7f})")
-    # Логотип крутится сам, кольца только чуть наклоняются.
-    swap("rotX(-look.pitch * 0.45), rotY(look.yaw * 0.45)", "rotX(-look.pitch * 0.45), rotY(0)")
-    swap("rotY(look.yaw * 1.1 + ", "rotY(")
     swap("const FOV = 0.5;\n", "")
     swap("const f = 1 / Math.tan(FOV / 2);\n", "")
     swap("const proj = new Float32Array([f, 0, 0, 0, 0, f, 0, 0,", "const projection = (f) => new Float32Array([f, 0, 0, 0, 0, f, 0, 0,")
