@@ -118,14 +118,14 @@ $offer   = (string) bf_get( 'offer_page' );
 		</form>
 
 		<aside class="calc__aside" id="calc-summary">
-			<div class="card calc-sum" data-spotlight>
+			<div class="card calc-sum">
 				<p class="calc-sum__label">Предварительная стоимость</p>
 				<p class="calc-sum__total"><span data-calc-total>—</span></p>
 				<p class="calc-sum__days" data-calc-days></p>
 				<ul class="calc-sum__lines" data-calc-lines></ul>
 				<p class="calc-sum__monthly" data-calc-monthly hidden></p>
 				<div class="calc-sum__actions">
-					<button type="button" class="btn btn--primary btn--block" data-calc-open="lead" data-magnetic><span>Отправить расчёт</span><?php echo bf_icon( 'send', 'btn__icon' ); // phpcs:ignore ?></button>
+					<button type="button" class="btn btn--primary btn--block" data-calc-open="lead"><span>Отправить расчёт</span><?php echo bf_icon( 'send', 'btn__icon' ); // phpcs:ignore ?></button>
 					<?php if ( $can_pay ) : ?>
 						<button type="button" class="btn btn--ghost btn--block" data-calc-open="pay"><span>Предоплата <?php echo (int) $cfg['prepayPct']; ?>% — <b data-calc-prepay></b></span><?php echo bf_icon( 'lock', 'btn__icon' ); // phpcs:ignore ?></button>
 					<?php endif; ?>

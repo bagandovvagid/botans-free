@@ -19,7 +19,6 @@ $states = array(
 $state = $order ? ( $states[ $order['status'] ] ?? $states['pending'] ) : array( 'help', 'Заказ не найден', 'Ссылка устарела или неполная. Если вы оплатили заказ, напишите нам — проверим.', 'is-error' );
 ?>
 <section class="not-found">
-	<div class="page-hero__glow" aria-hidden="true"></div>
 	<div class="container not-found__inner">
 		<span class="status-icon <?php echo esc_attr( $state[3] ); ?>"><?php echo bf_icon( $state[0] ); // phpcs:ignore ?></span>
 		<h1 class="page-hero__title"><?php echo esc_html( $state[1] ); ?></h1>

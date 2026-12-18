@@ -16,8 +16,7 @@ if ( ! $reviews ) {
 <section class="section section--tinted" id="reviews" aria-labelledby="reviews-title">
 	<div class="container">
 		<div class="section__head">
-			<p class="eyebrow reveal">Отзывы</p>
-			<h2 class="section__title reveal" id="reviews-title">Что говорят <em class="serif">клиенты</em></h2>
+			<h2 class="section__title" id="reviews-title">Что говорят клиенты</h2>
 		</div>
 		<div class="reviews" data-drag-scroll tabindex="0" aria-label="Отзывы, прокручиваются по горизонтали">
 			<?php foreach ( $reviews as $review ) :
@@ -25,7 +24,7 @@ if ( ! $reviews ) {
 				$role   = (string) get_post_meta( $review->ID, '_bf_role', true );
 				$link   = (string) get_post_meta( $review->ID, '_bf_link', true );
 				?>
-				<figure class="card review reveal">
+				<figure class="card review">
 					<?php if ( $rating ) : ?>
 						<div class="review__stars" role="img" aria-label="Оценка <?php echo (int) $rating; ?> из 5">
 							<?php for ( $s = 0; $s < 5; $s++ ) { echo bf_icon( 'star', $s < $rating ? 'is-on' : '' ); } // phpcs:ignore ?>

@@ -32,7 +32,7 @@ get_header();
 
 /* ---- Not signed in: login ------------------------------------------------ */
 if ( ! is_user_logged_in() ) :
-	bf_page_hero( 'Личный *кабинет*', 'Статус разработки, платежи, управление ботами и продление поддержки — в одном месте.', array( 'Личный кабинет' ), 'Для клиентов' );
+	bf_page_hero( 'Личный кабинет', 'Статус разработки, платежи, управление ботами и продление поддержки — в одном месте.', array( 'Личный кабинет' ) );
 	?>
 	<section class="section section--flush">
 		<div class="container account-login">
@@ -57,7 +57,7 @@ if ( ! is_user_logged_in() ) :
 				<p class="account-login__links"><a href="<?php echo esc_url( wp_lostpassword_url( Cabinet::url() ) ); ?>">Забыли пароль или входите впервые?</a></p>
 			</div>
 			<div class="account-login__aside reveal">
-				<h2 class="section__title">Как получить <em class="serif">доступ</em></h2>
+				<h2 class="section__title">Как получить доступ</h2>
 				<p class="section__lead">Кабинет открывается, когда стартует ваш проект: ссылку для входа присылаем на e-mail. Ещё не работаете с нами?</p>
 				<div class="hero__actions">
 					<?php echo bf_button( 'Рассчитать стоимость', home_url( '/calculator/' ), 'primary', 'chart' ); // phpcs:ignore ?>
@@ -92,7 +92,7 @@ $stage_keys = array_keys( array_diff_key( Cabinet::STAGES, array( 'paused' => 1 
 
 $project_card = static function ( array $p ) use ( $date ) {
 	?>
-	<a class="card project-card reveal" href="<?php echo esc_url( Cabinet::url( 'project/' . $p['id'] ) ); ?>" data-spotlight>
+	<a class="card project-card reveal" href="<?php echo esc_url( Cabinet::url( 'project/' . $p['id'] ) ); ?>">
 		<div class="project-card__top">
 			<span class="icon-tile"><?php echo bf_icon( 'bot' ); // phpcs:ignore ?></span>
 			<span class="stage-chip stage-chip--<?php echo esc_attr( $p['stage'] ); ?>"><?php echo esc_html( $p['stage_label'] ); ?></span>
@@ -216,7 +216,7 @@ $project_card = static function ( array $p ) use ( $date ) {
 							</form>
 						</div>
 
-						<a class="card account-block account-renew-link reveal" href="<?php echo esc_url( add_query_arg( 'project', $project['id'], Cabinet::url( 'support' ) ) ); ?>" data-spotlight>
+						<a class="card account-block account-renew-link reveal" href="<?php echo esc_url( add_query_arg( 'project', $project['id'], Cabinet::url( 'support' ) ) ); ?>">
 							<span class="icon-tile"><?php echo bf_icon( 'headset' ); // phpcs:ignore ?></span>
 							<span><strong>Продлить поддержку</strong><small><?php echo null !== $project['support_days'] && $project['support_days'] >= 0 ? esc_html( 'осталось ' . $project['support_days'] . ' ' . bf_plural( $project['support_days'], 'день', 'дня', 'дней' ) ) : 'выбрать тариф и срок'; ?></small></span>
 							<?php echo bf_icon( 'arrow-right' ); // phpcs:ignore ?>
@@ -229,7 +229,7 @@ $project_card = static function ( array $p ) use ( $date ) {
 			<header class="account__head">
 				<div>
 					<p class="eyebrow"><?php echo 'overview' === $tab ? 'Личный кабинет' : 'Проекты'; ?></p>
-					<h1 class="account__title"><?php echo 'overview' === $tab ? 'Здравствуйте, <em class="serif">' . esc_html( strtok( $user->display_name, ' ' ) ) . '</em>' : 'Ваши проекты'; // phpcs:ignore ?></h1>
+					<h1 class="account__title"><?php echo 'overview' === $tab ? 'Здравствуйте, ' . esc_html( strtok( $user->display_name, ' ' ) ) . '' : 'Ваши проекты'; // phpcs:ignore ?></h1>
 				</div>
 			</header>
 			<?php if ( 'overview' === $tab ) :
@@ -269,7 +269,7 @@ $project_card = static function ( array $p ) use ( $date ) {
 			<?php endif; ?>
 
 		<?php elseif ( 'payments' === $tab ) : ?>
-			<header class="account__head"><div><p class="eyebrow">Платежи</p><h1 class="account__title">История <em class="serif">платежей</em></h1></div></header>
+			<header class="account__head"><div><p class="eyebrow">Платежи</p><h1 class="account__title">История платежей</h1></div></header>
 			<?php if ( $payments ) : ?>
 				<div class="card account-block reveal">
 					<div class="table-wrap">
@@ -298,7 +298,7 @@ $project_card = static function ( array $p ) use ( $date ) {
 			$plans    = array_filter( \BotansFree\Core\Modules\Pricing::support_plans(), static fn( $pl ) => $pl['price'] > 0 );
 			$selected = isset( $_GET['project'] ) ? absint( $_GET['project'] ) : ( $projects[0]['id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
 			?>
-			<header class="account__head"><div><p class="eyebrow">Поддержка</p><h1 class="account__title">Продление <em class="serif">обслуживания</em></h1></div></header>
+			<header class="account__head"><div><p class="eyebrow">Поддержка</p><h1 class="account__title">Продление обслуживания</h1></div></header>
 			<?php if ( ! $projects ) : ?>
 				<div class="card empty-state reveal"><h2>Нет проектов для поддержки</h2><p>Поддержка подключается к запущенному боту.</p></div>
 			<?php elseif ( ! $plans ) : ?>
@@ -358,7 +358,7 @@ $project_card = static function ( array $p ) use ( $date ) {
 			<?php endif; ?>
 
 		<?php elseif ( 'profile' === $tab ) : ?>
-			<header class="account__head"><div><p class="eyebrow">Профиль</p><h1 class="account__title">Контактные <em class="serif">данные</em></h1></div></header>
+			<header class="account__head"><div><p class="eyebrow">Профиль</p><h1 class="account__title">Контактные данные</h1></div></header>
 			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 				<p class="notice-ok">Сохранено.</p>
 			<?php endif; ?>

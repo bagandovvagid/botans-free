@@ -11,7 +11,7 @@ $privacy = bf_privacy_url();
 
 // The form is switched off: the visitor writes to us in Telegram instead.
 if ( ! bf_forms_enabled() ) :
-	$expert    = ltrim( (string) bf_get( 'telegram_username', 'botans_free' ), '@' );
+	$expert    = ltrim( (string) bf_get( 'telegram_username', 'botansfree_person' ), '@' );
 	$assistant = ltrim( (string) bf_get( 'support_bot', 'botansfree_bot' ), '@' );
 	$new_tab   = array( 'target' => '_blank', 'rel' => 'noopener' );
 	if ( ! empty( $args['with_calc'] ) ) :
@@ -91,7 +91,7 @@ endif;
 	<p class="field__error" data-error-for="consent"></p>
 
 	<div class="form-card__foot">
-		<button class="btn btn--primary btn--block" type="submit" data-magnetic>
+		<button class="btn btn--primary btn--block" type="submit">
 			<span>Отправить заявку</span><?php echo bf_icon( 'arrow-right', 'btn__icon' ); // phpcs:ignore ?><?php echo bf_icon( 'loader', 'btn__spinner' ); // phpcs:ignore ?>
 		</button>
 		<p class="form-card__note"><?php echo bf_icon( 'lock' ); // phpcs:ignore ?> Без спама. Ответим в течение суток.</p>

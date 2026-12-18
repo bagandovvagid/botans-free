@@ -99,7 +99,7 @@ final class Settings {
 				'fields' => array(
 					'brand_name'        => array( 'label' => 'Название бренда', 'type' => 'text', 'default' => 'BotansFree' ),
 					'tagline'           => array( 'label' => 'Слоган', 'type' => 'text', 'default' => 'Разработка Telegram-ботов под ключ' ),
-					'telegram_username' => array( 'label' => 'Telegram для связи', 'type' => 'text', 'default' => 'botans_free', 'help' => 'Без @. Кнопки «Написать в Telegram» ведут сюда.' ),
+					'telegram_username' => array( 'label' => 'Telegram для связи', 'type' => 'text', 'default' => 'botansfree_person', 'help' => 'Без @. Кнопки «Написать в Telegram» ведут сюда.' ),
 					'support_bot'       => array( 'label' => 'Бот-помощник', 'type' => 'text', 'default' => 'botansfree_bot', 'help' => 'Без @.' ),
 					'channel'           => array( 'label' => 'Новостной канал', 'type' => 'text', 'default' => 'botansfree', 'help' => 'Без @. Оставьте пустым, чтобы скрыть.' ),
 					'email'             => array( 'label' => 'E-mail', 'type' => 'email', 'default' => '' ),

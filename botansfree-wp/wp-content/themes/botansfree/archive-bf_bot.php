@@ -12,10 +12,9 @@ $terms   = get_terms( array( 'taxonomy' => 'bf_bot_cat', 'hide_empty' => true ) 
 $total   = (int) wp_count_posts( 'bf_bot' )->publish;
 
 bf_page_hero(
-	$current ? $current->name : 'Каталог *Telegram-ботов*',
+	$current ? $current->name : 'Каталог Telegram-ботов',
 	$current && $current->description ? $current->description : 'Готовые сценарии с понятной ценой. Любой из них доработаем под вашу задачу — или соберём бота с нуля.',
-	$current ? array( array( 'Каталог', get_post_type_archive_link( 'bf_bot' ) ), $current->name ) : array( 'Каталог' ),
-	'Каталог'
+	$current ? array( array( 'Каталог', get_post_type_archive_link( 'bf_bot' ) ), $current->name ) : array( 'Каталог' )
 );
 ?>
 <section class="section section--flush">

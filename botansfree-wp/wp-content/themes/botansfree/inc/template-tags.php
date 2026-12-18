@@ -5,25 +5,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Brand logo: the gradient mark + wordmark. */
+/** Brand logo: the mark + wordmark. */
 function bf_logo( string $class = '' ): void {
 	$mark = has_custom_logo()
 		? wp_get_attachment_image( (int) get_theme_mod( 'custom_logo' ), 'thumbnail', false, array( 'class' => 'logo__mark', 'alt' => '' ) )
 		: sprintf( '<img class="logo__mark" src="%s" width="40" height="40" alt="">', esc_url( bf_img( 'logo-mark-96.png' ) ) );
 
 	$brand = bf_brand();
-	// "BotansFree" → "Botans" + gradient "Free".
-	$word = preg_match( '/^(.+?)(Free)$/u', $brand, $m )
-		? esc_html( $m[1] ) . '<span class="logo__accent">' . esc_html( $m[2] ) . '</span>'
-		: esc_html( $brand );
-
 	printf(
 		'<a class="logo %s" href="%s" aria-label="%s — на главную">%s<span class="logo__word">%s</span></a>',
 		esc_attr( $class ),
 		esc_url( home_url( '/' ) ),
 		esc_attr( $brand ),
 		$mark, // phpcs:ignore WordPress.Security.EscapeOutput
-		$word // phpcs:ignore WordPress.Security.EscapeOutput
+		esc_html( $brand )
 	);
 }
 
@@ -47,7 +42,6 @@ function bf_breadcrumbs( array $trail ): void {
 function bf_page_hero( string $title, string $text = '', array $trail = array(), string $eyebrow = '' ): void {
 	?>
 	<header class="page-hero">
-		<div class="page-hero__glow" aria-hidden="true"></div>
 		<div class="container">
 			<?php if ( $trail ) { bf_breadcrumbs( $trail ); } ?>
 			<?php if ( $eyebrow ) : ?>

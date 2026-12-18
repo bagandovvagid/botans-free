@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-bf_page_hero( 'Частые *вопросы*', 'Сроки, цены, оплата, поддержка и безопасность — коротко и по делу.', array( 'FAQ' ), 'FAQ' );
+bf_page_hero( 'Частые вопросы', 'Сроки, цены, оплата, поддержка и безопасность — коротко и по делу.', array( 'FAQ' ) );
 
 $questions = get_posts(
 	array(

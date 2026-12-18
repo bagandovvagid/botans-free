@@ -75,7 +75,7 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * Header state + scroll progress
+	 * Header state
 	 * ---------------------------------------------------------------- */
 	const header = $('[data-header]');
 	let ticking = false;
@@ -85,8 +85,6 @@
 		requestAnimationFrame(() => {
 			const y = window.scrollY;
 			if (header) header.classList.toggle('is-scrolled', y > 12);
-			const max = document.documentElement.scrollHeight - window.innerHeight;
-			root.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : 0);
 			ticking = false;
 		});
 	}
@@ -128,7 +126,7 @@
 	/* ------------------------------------------------------------------
 	 * Reveal on scroll (with automatic stagger inside grids)
 	 * ---------------------------------------------------------------- */
-	$$('.bento, .grid-cards, .features, .faq, .reviews, .contact-cards').forEach((grid) => {
+	$$('.grid-cards, .contact-cards').forEach((grid) => {
 		Array.from(grid.children).forEach((child, i) => {
 			if (!child.style.getPropertyValue('--i')) child.style.setProperty('--i', String(Math.min(i, 8)));
 		});
@@ -150,27 +148,9 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * Pointer effects: spotlight cards, magnetic buttons, hero tilt
+	 * Hero: the logo turns slightly after the pointer
 	 * ---------------------------------------------------------------- */
 	if (canHover.matches && !reduceMotion.matches) {
-		document.addEventListener('pointermove', (e) => {
-			const card = e.target.closest('[data-spotlight]');
-			if (!card) return;
-			const r = card.getBoundingClientRect();
-			card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-			card.style.setProperty('--my', `${e.clientY - r.top}px`);
-		}, { passive: true });
-
-		$$('[data-magnetic]').forEach((btn) => {
-			btn.addEventListener('pointermove', (e) => {
-				const r = btn.getBoundingClientRect();
-				const x = (e.clientX - r.left - r.width / 2) * 0.18;
-				const y = (e.clientY - r.top - r.height / 2) * 0.28;
-				btn.style.transform = `translate(${x}px, ${y}px)`;
-			});
-			btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
-		});
-
 		const tilt = $('[data-tilt]');
 		const hero = tilt && tilt.closest('.hero');
 		if (tilt && hero) {
@@ -187,84 +167,42 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * Hero chat demo: messages appear one by one, then loop
+	 * Hero: orbits stop while they are off screen
 	 * ---------------------------------------------------------------- */
-	const chat = $('[data-chat]');
-	if (chat && !reduceMotion.matches) {
-		let script = [];
-		try { script = JSON.parse(chat.dataset.chat || '[]'); } catch (e) { script = []; }
-		if (script.length) {
-			let visible = true;
-			let timer;
-			const wait = (ms) => new Promise((resolve) => { timer = setTimeout(resolve, ms); });
-			const add = (who, text) => {
-				const p = document.createElement('p');
-				p.className = `msg msg--${who}`;
-				p.textContent = text;
-				chat.appendChild(p);
-				return p;
-			};
-			const typing = () => {
-				const p = document.createElement('p');
-				p.className = 'msg msg--bot msg--typing';
-				p.innerHTML = '<i></i><i></i><i></i>';
-				chat.appendChild(p);
-				return p;
-			};
-			const play = async () => {
-				for (;;) {
-					chat.innerHTML = '';
-					for (const [who, text] of script) {
-						while (!visible) await wait(400);
-						if (who === 'bot') {
-							const t = typing();
-							await wait(900 + Math.min(text.length * 12, 900));
-							t.remove();
-						} else {
-							await wait(700);
-						}
-						add(who, text);
-					}
-					await wait(4200);
-				}
-			};
-			if ('IntersectionObserver' in window) {
-				new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(chat);
-			}
-			document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
-			play();
-			window.addEventListener('pagehide', () => clearTimeout(timer));
-		}
+	const scene = $('[data-hero-scene]');
+	if (scene && 'IntersectionObserver' in window) {
+		new IntersectionObserver(([entry]) => scene.classList.toggle('is-paused', !entry.isIntersecting)).observe(scene);
 	}
 
 	/* ------------------------------------------------------------------
-	 * Count-up numbers in the hero stats
+	 * Hero chat demo: the dialogue plays once and stays on screen
 	 * ---------------------------------------------------------------- */
-	if (!reduceMotion.matches && 'IntersectionObserver' in window) {
-		const counters = $$('[data-count]').filter((el) => /^\D*\d[\d\s\u00A0]*\D*$/.test(el.textContent.trim()));
-		const countIO = new IntersectionObserver((entries) => {
-			entries.forEach((entry) => {
-				if (!entry.isIntersecting) return;
-				countIO.unobserve(entry.target);
-				const el = entry.target;
-				const original = el.textContent.trim();
-				const [, pre, num, post] = original.match(/^(\D*)(\d[\d\s\u00A0]*)(\D*)$/);
-				const target = parseInt(num.replace(/\D/g, ''), 10);
-				const sep = /\s|\u00A0/.test(num) ? '\u00A0' : '';
-				const start = performance.now();
-				const dur = 1400;
-				const frame = (now) => {
-					const p = Math.min((now - start) / dur, 1);
-					const eased = 1 - Math.pow(1 - p, 4);
-					const value = Math.round(target * eased);
-					el.textContent = pre + (sep ? value.toLocaleString('ru-RU').replace(/\s/g, sep) : value) + post;
-					if (p < 1) requestAnimationFrame(frame);
-					else el.textContent = original;
-				};
-				requestAnimationFrame(frame);
-			});
-		}, { threshold: 0.6 });
-		counters.forEach((el) => countIO.observe(el));
+	const chat = $('[data-chat]');
+	if (chat) {
+		const messages = $$('.msg', chat);
+		const typing = document.createElement('p');
+		typing.className = 'msg msg--bot msg--typing';
+		typing.innerHTML = '<i></i><i></i><i></i>';
+		const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+		const play = async () => {
+			for (const msg of messages) {
+				if (msg.classList.contains('msg--bot')) {
+					msg.before(typing);
+					await wait(700 + Math.min(msg.textContent.length * 8, 700));
+					typing.remove();
+				} else {
+					await wait(600);
+				}
+				msg.hidden = false;
+			}
+		};
+
+		if (messages.length && !reduceMotion.matches) {
+			messages.forEach((msg) => { msg.hidden = true; });
+			if (root.classList.contains('bf-intro')) document.addEventListener('bf:intro-done', play, { once: true });
+			else play();
+		}
 	}
 
 	/* ------------------------------------------------------------------

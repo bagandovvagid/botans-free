@@ -9,10 +9,9 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	bf_page_hero(
-		get_the_title() ?: 'Калькулятор *стоимости*',
+		get_the_title() ?: 'Калькулятор стоимости',
 		has_excerpt() ? get_the_excerpt() : 'Соберите бота из нужных функций и сразу увидите цену и срок. Расчётом можно поделиться или отправить его нам в один клик.',
-		array( get_the_title() ),
-		'Калькулятор'
+		array( get_the_title() )
 	);
 	?>
 	<div class="section section--flush">

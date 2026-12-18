@@ -5,7 +5,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 router = Router()
 
 SITE_URL = "https://botansfree.ru"
-EXPERT_URL = "https://t.me/botans_free"
+EXPERT_URL = "https://t.me/botansfree_person"
 
 WELCOME = (
     "Я бот <b>Botans free</b> — разработка Telegram-ботов под ключ.\n\n"
@@ -20,8 +20,8 @@ BACK_KB = InlineKeyboardMarkup(
 FAQ = {
     "1": (
         "Сколько по времени занимает создание ботов?",
-        "Зависит от сложности продукта и загруженности заказов. "
-        "В среднем от 6 часов до 1 недели.",
+        "Простой бот — около суток, средний по сложности — 2–3 дня. "
+        "Точный срок называем до старта работ, вместе со сметой.",
     ),
     "2": (
         "Почему так дорого?",

@@ -612,14 +612,14 @@ final class Cabinet extends Module {
 		$logo = apply_filters( 'botansfree/logo_url', '' );
 		?>
 		<style>
-			body.login { background: #05070d; color: #eef3ff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+			body.login { background: #151514; color: #f0efea; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 			.login h1 a { background-image: url('<?php echo esc_url( $logo ); ?>'); background-size: contain; width: 88px; height: 88px; }
-			.login form { background: #0c111d; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; box-shadow: 0 24px 60px -30px #000; }
+			.login form { background: #20201f; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; box-shadow: 0 24px 60px -30px #000; }
 			.login label, .login .forgetmenot label { color: #b5c0d8; }
-			.login input[type=text], .login input[type=password], .login input[type=email] { background: #05070d; border-color: rgba(255,255,255,.16); color: #eef3ff; border-radius: 12px; }
-			.wp-core-ui .button-primary { background: linear-gradient(120deg,#92f6ca,#33e6ff 45%,#5aa0ff); border: 0; color: #021123; border-radius: 999px; font-weight: 700; padding: 0 22px; }
+			.login input[type=text], .login input[type=password], .login input[type=email] { background: #151514; border-color: rgba(255,255,255,.16); color: #f0efea; border-radius: 12px; }
+			.wp-core-ui .button-primary { background: #f0efea; border: 0; color: #151514; border-radius: 999px; font-weight: 700; padding: 0 22px; }
 			.login #nav a, .login #backtoblog a, .privacy-policy-page-link a { color: #7ae9ff !important; }
-			.login .message, .login .notice, .login .success { background: #0c111d; color: #eef3ff; border-left-color: #22e3ff; }
+			.login .message, .login .notice, .login .success { background: #20201f; color: #f0efea; border-left-color: #8bd9b0; }
 		</style>
 		<?php
 	}
