@@ -1,0 +1,16 @@
+# BotansFree behind another nginx on the same server: plain HTTP inside,
+# HTTPS is handled by the outer nginx (see host-proxy.conf.example).
+
+include /etc/nginx/snippets/shared.inc;
+
+# The outer nginx passes the visitor address in X-Real-IP.
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header X-Real-IP;
+
+server {
+    listen 80;
+    server_name ${DOMAIN};
+    include /etc/nginx/snippets/site.inc;
+}

@@ -22,7 +22,7 @@ UP_FILE="${2:-}"
 case "$DB_FILE$UP_FILE" in *[!A-Za-z0-9._-]*) echo "Use a file name from the list"; exit 1 ;; esac
 
 find_backup() {
-  docker compose exec -T backup sh -c "for p in /backups/server/$1 /backups/$1; do [ -f \"\$p\" ] && echo \"\$p\" && break; done"
+  docker compose exec -T backup sh -c "for p in /backups/server/$1 /backups/$1; do [ -f \"\$p\" ] && echo \"\$p\" && break; done" < /dev/null
 }
 DB_PATH="$(find_backup "$DB_FILE")"
 [ -n "$DB_PATH" ] || { echo "Backup $DB_FILE not found"; exit 1; }

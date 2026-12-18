@@ -1,0 +1,13 @@
+# Run behind an nginx that already owns ports 80/443 on this server.
+# Turn on in .env:  COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml
+# Needs Docker Compose 2.24.4 or newer (the !override tag).
+services:
+  nginx:
+    ports: !override
+      - "${PROXY_BIND:-172.18.0.1:8092}:80"
+    volumes:
+      - ./docker/nginx/proxy.conf.template:/etc/nginx/templates/default.conf.template:ro
+
+  # The outer nginx has its own certbot.
+  certbot:
+    profiles: ["own-https"]

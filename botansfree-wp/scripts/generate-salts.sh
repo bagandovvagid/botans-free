@@ -9,5 +9,11 @@ cd "$(dirname "$0")/.."
     printf "define( '%s', '%s' );\n" "$k" "$(openssl rand -base64 48 | tr -d '\n')"
   done
 } > config/salts.php
-chmod 640 config/salts.php
+# php-fpm in Docker reads it as www-data (gid 33). Without rights to set that
+# group the file has to be readable by everyone on this machine.
+if chgrp 33 config/salts.php 2>/dev/null && [ "$(uname)" = Linux ]; then
+  chmod 640 config/salts.php
+else
+  chmod 644 config/salts.php
+fi
 echo "config/salts.php created"

@@ -118,7 +118,7 @@ php -S localhost:8090 -t .local/wordpress scripts/dev-router.php
 
 > **Переезд с GitHub Pages.** Сейчас botansfree.ru открывается через GitHub Pages из этого репозитория. После слияния ветки с новым сайтом в `main` старых страниц в репозитории не будет, и GitHub Pages перестанет показывать сайт. Поэтому порядок такой: сначала запустите новый сайт на сервере (шаги ниже) и проверьте его по IP или временному домену, затем переключите DNS, и только потом сливайте ветку и выключайте Pages в настройках репозитория (*Settings → Pages*).
 
-**1. DNS.** У регистратора домена замените A-записи `botansfree.ru` и `www.botansfree.ru`: вместо адресов GitHub Pages (185.199.108–111.153) укажите IP сервера. Если для `www` была CNAME-запись на `bagandovvagid.github.io`, замените её A-записью на тот же IP. Подождите, пока записи обновятся (`dig +short botansfree.ru`).
+**1. DNS.** В панели Cloudflare (DNS домена обслуживает она) замените записи `botansfree.ru` и `www.botansfree.ru`: вместо адресов GitHub Pages (185.199.108–111.153) укажите IP сервера. Если для `www` была CNAME-запись на `bagandovvagid.github.io`, замените её A-записью на тот же IP. Подождите, пока записи обновятся (`dig +short botansfree.ru`).
 
 **2. Код и настройки.**
 
@@ -147,7 +147,26 @@ nano .env
 
 Дальнейшие запуски — `docker compose up -d`, остановка — `docker compose down` (данные хранятся в томах Docker и не теряются).
 
-> **Если на сервере уже работает другой веб-сервер на портах 80/443** (например, nginx «Читальни» из папки `deploy/`), два сервера не смогут занять одни порты. Варианты: разместить сайт на отдельном VPS (проще всего), либо в `.env` задать `HTTP_PORT=8081`, `HTTPS_PORT=8444` и проксировать домен с существующего nginx на `https://127.0.0.1:8444`.
+### Если порты 80/443 уже заняты (сервер с app.botansfree.ru)
+
+На этом сервере уже работает общий nginx из папки `deploy/`. Новый сайт встаёт за ним и не трогает мини-приложение.
+
+1. Узнайте адрес шлюза Docker, через который общий nginx ходит к приложениям. В `deploy/nginx.conf` это `172.18.0.1`.
+2. В `.env` включите две строки: `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml` и `PROXY_BIND=172.18.0.1:8092`. Нужен Docker Compose 2.24.4 или новее.
+3. Вместо шага 3 выше выполните `docker compose up -d`, затем `./scripts/docker-install.sh`.
+4. Проверьте сайт прямо на сервере, пока домен ещё на GitHub Pages: `curl -I -H 'Host: botansfree.ru' http://172.18.0.1:8092/` должен ответить `200`.
+5. Сделайте копию `deploy/nginx.conf` и добавьте в него блок `botansfree-80` из `docker/nginx/host-proxy.conf.example`. Проверьте и примените: `docker compose exec nginx nginx -t`, потом `docker compose exec nginx nginx -s reload`.
+6. Переключите DNS и сразу получите сертификат из папки `deploy/`:
+
+```bash
+docker compose run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d botansfree.ru -d www.botansfree.ru
+```
+
+7. Добавьте блок `botansfree-443`, снова `nginx -t` и `reload`. Между шагами 6 и 7 сайт несколько минут недоступен.
+
+### Cloudflare
+
+DNS домена обслуживает Cloudflare, поэтому записи меняются там, а не у регистратора. В разделе *SSL/TLS* режим должен быть **Full (strict)**: в режиме *Flexible* сайт уйдёт в бесконечную переадресацию. На время получения сертификата удобно выключить оранжевое облако (*DNS only*) и включить его обратно после проверки.
 
 ## Telegram, оплата, аналитика
 

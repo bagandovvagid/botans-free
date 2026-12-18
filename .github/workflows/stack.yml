@@ -1,0 +1,104 @@
+name: Проверка сайта в Docker
+
+on:
+  pull_request:
+    paths: ["botansfree-wp/**", ".github/workflows/stack.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [own-https, behind-nginx]
+    defaults:
+      run:
+        working-directory: botansfree-wp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Настройки с одноразовыми паролями
+        run: |
+          sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 20)/" \
+              -e "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=$(openssl rand -hex 20)/" \
+              -e "s/you@example.com/ci@example.com/" .env.example > .env
+          ./scripts/generate-salts.sh
+
+      - name: Временный сертификат
+        run: |
+          mkdir -p docker/certbot/conf/live/botansfree.ru docker/certbot/www
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=botansfree.ru \
+            -keyout docker/certbot/conf/live/botansfree.ru/privkey.pem \
+            -out docker/certbot/conf/live/botansfree.ru/fullchain.pem
+
+      - name: Внешний nginx, как на сервере
+        if: matrix.mode == 'behind-nginx'
+        run: |
+          docker network create outer
+          GW="$(docker network inspect outer -f '{{(index .IPAM.Config 0).Gateway}}')"
+          {
+            echo "COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml"
+            echo "PROXY_BIND=$GW:8092"
+          } >> .env
+          sed "s/172\.18\.0\.1/$GW/g" docker/nginx/host-proxy.conf.example > /tmp/outer.conf
+          docker run -d --name outer --network outer -p 80:80 -p 443:443 \
+            -v /tmp/outer.conf:/etc/nginx/conf.d/default.conf:ro \
+            -v "$PWD/docker/certbot/conf:/etc/letsencrypt:ro" nginx:1.27-alpine
+
+      - name: Запуск и установка
+        run: |
+          docker compose up -d
+          ./scripts/docker-install.sh | grep -v password:
+
+      - name: Страницы, переадресации и закрытые адреса
+        run: |
+          get() { curl -sk --resolve botansfree.ru:443:127.0.0.1 --resolve www.botansfree.ru:443:127.0.0.1 \
+                    --resolve botansfree.ru:80:127.0.0.1 "$@"; }
+          check() { # url, expected status, expected redirect part
+            out="$(get -o /dev/null -w '%{http_code} %{redirect_url}' "$1")"
+            case "$out" in "$2 "*"${3:-}"*) echo "ok   $1 -> $out" ;; *) echo "FAIL $1 -> $out, expected $2 ${3:-}"; bad=1 ;; esac
+          }
+          bad=0; S=https://botansfree.ru
+          check $S/ 200
+          check $S/wp-login.php 200
+          check $S/wp-sitemap.xml 200
+          check $S/no-such-page/ 404
+          check $S/xmlrpc.php 403
+          check $S/wp-config.php 403
+          check $S/catalog.html 301 $S/
+          check "$S/bot.html?bot=archiver" 301 $S/
+          check http://botansfree.ru/ 301 $S/
+          check https://www.botansfree.ru/ 301 $S/
+          get "$S/" | grep -q BotansFree || { echo "FAIL no site name on home"; bad=1; }
+          get "$S/" | grep -q "http://botansfree.ru" && { echo "FAIL http links on home"; bad=1; }
+          page="$(get -L "$S/bot.html?bot=archiver")"
+          img="$(grep -oE 'https://botansfree.ru/wp-content/uploads/[^" ]+\.(png|jpg)' <<<"$page" | head -1 || true)"
+          if [ -n "$img" ]; then check "$img" 200; else echo "FAIL no screenshots imported"; bad=1; fi
+          css="$(get "$S/" | grep -oE 'https://botansfree.ru/wp-content/themes/[^" ]+\.css' | head -1 || true)"
+          if [ -n "$css" ]; then check "$css" 200; else echo "FAIL no stylesheet"; bad=1; fi
+          get -o /dev/null "$S/"; get -I "$S/" | grep -i x-cache || true
+          exit $bad
+
+      - name: Резервная копия и восстановление
+        run: |
+          docker compose exec -T backup bash /backup.sh
+          db="$(docker compose exec -T backup sh -c 'cd /backups/server && ls db_*' | tail -1)"
+          up="$(docker compose exec -T backup sh -c 'cd /backups/server && ls uploads_*' | tail -1)"
+          docker compose exec -T cron wp option update blogname BROKEN
+          echo y | ./scripts/restore.sh "$db" "$up"
+          test "$(docker compose exec -T cron wp option get blogname)" = BotansFree
+          docker compose exec -T cron sh -c 'touch /var/backups/wordpress/t && rm /var/backups/wordpress/t'
+
+      - name: Журналы при ошибке
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 60
+          docker logs outer 2>&1 | tail -30 || true

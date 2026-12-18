@@ -21,10 +21,30 @@ services:
       timeout: 5s
       retries: 10
 
+  # Docker creates volumes owned by root; WordPress runs as www-data (33).
+  permissions:
+    image: wordpress:6-php8.3-fpm
+    restart: "no"
+    user: "0:0"
+    volumes:
+      - wp_core:/var/www/html
+      - uploads:/data/uploads
+      - backups:/data/backups
+      - page_cache:/data/page_cache
+    entrypoint:
+      - sh
+      - -c
+      - |
+        cd /var/www/html
+        mkdir -p wp-content/themes wp-content/plugins wp-content/languages wp-content/upgrade wp-content/uploads
+        chown 33:33 . wp-content wp-content/* /data/uploads /data/backups /data/page_cache
+
   wordpress:
     image: wordpress:6-php8.3-fpm
     restart: unless-stopped
     depends_on:
+      permissions:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     env_file: .env
@@ -61,6 +81,9 @@ services:
       - page_cache:/var/cache/nginx/wp
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/shared.inc:/etc/nginx/snippets/shared.inc:ro
+      - ./docker/nginx/site.inc:/etc/nginx/snippets/site.inc:ro
+      - ./docker/nginx/cloudflare.inc:/etc/nginx/snippets/cloudflare.inc:ro
       - ./docker/certbot/conf:/etc/letsencrypt:ro
       - ./docker/certbot/www:/var/www/certbot:ro
 
