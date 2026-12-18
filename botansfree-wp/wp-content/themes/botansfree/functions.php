@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BF_THEME_VERSION', '1.2.1' );
+define( 'BF_THEME_VERSION', '1.2.2' );
 define( 'BF_THEME_DIR', get_template_directory() );
 define( 'BF_THEME_URI', get_template_directory_uri() );
 

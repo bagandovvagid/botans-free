@@ -321,18 +321,23 @@ body.menu-open { overflow: hidden; }
 .orbit--a .orbit__ring { border: 1.5px dashed var(--text-3); }
 .orbit--b .orbit__ring { border: 1px solid var(--line-strong); }
 .orbit__planet {
-	position: absolute; top: 50%; left: 0; width: 14px; height: 14px; border-radius: 50%;
-	background: var(--text);
-	/* Undo the orbit's tilt and spin so the planet always faces the viewer. */
+	--dot: var(--text);
+	position: absolute; top: 50%; left: 0; width: 14px; height: 14px; transform-style: preserve-3d;
+	/* Undoes the orbit's spin; the dot inside undoes its tilt, so it always faces
+	   the viewer. Two elements, because Safari drops var() inside keyframes. */
 	animation: planet-face var(--dur) linear infinite;
 }
+.orbit__planet::before {
+	content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--dot);
+	transform: rotateX(calc(var(--tilt) * -1)) rotateZ(calc(var(--turn) * -1));
+}
 .orbit--b .orbit__planet { animation-direction: reverse; }
-.orbit__planet--sm { width: 12px; height: 12px; background: var(--accent); }
-.orbit__planet--far { left: 100%; width: 7px; height: 7px; background: var(--text-3); }
+.orbit__planet--sm { width: 12px; height: 12px; --dot: var(--accent); }
+.orbit__planet--far { left: 100%; width: 7px; height: 7px; --dot: var(--text-3); }
 @keyframes orbit-spin { to { transform: rotateZ(360deg); } }
 @keyframes planet-face {
-	from { transform: translate(-50%, -50%) rotateZ(0deg) rotateX(calc(var(--tilt) * -1)) rotateZ(calc(var(--turn) * -1)); }
-	to { transform: translate(-50%, -50%) rotateZ(-360deg) rotateX(calc(var(--tilt) * -1)) rotateZ(calc(var(--turn) * -1)); }
+	from { transform: translate(-50%, -50%) rotateZ(0deg); }
+	to { transform: translate(-50%, -50%) rotateZ(-360deg); }
 }
 @keyframes float { 0%, 100% { transform: none; } 50% { transform: translate3d(0, -14px, 0); } }
 
