@@ -1,0 +1,17 @@
+# Secrets
+.env
+config/salts.php
+
+# Local WordPress install, tools, logs
+.local/
+
+# Server runtime data
+docker/certbot/conf/
+docker/certbot/www/
+uploads-restore.tar.gz
+
+# OS / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/

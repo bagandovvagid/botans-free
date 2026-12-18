@@ -1,0 +1,4 @@
+/* Block editor: match the site's typography. */
+.editor-styles-wrapper { font-family: "Onest", system-ui, sans-serif; font-size: 17px; line-height: 1.65; color: #1b2335; }
+.editor-styles-wrapper h1, .editor-styles-wrapper h2, .editor-styles-wrapper h3, .editor-styles-wrapper h4 { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.editor-styles-wrapper a { color: #0757e0; }
