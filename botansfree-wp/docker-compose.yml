@@ -1,0 +1,142 @@
+# BotansFree — production stack.
+#   cp .env.example .env            # fill in the values
+#   ./scripts/init-letsencrypt.sh   # first start + HTTPS certificate
+#   docker compose up -d            # every next start
+name: botansfree
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Docker creates volumes owned by root; WordPress runs as www-data (33).
+  permissions:
+    image: wordpress:6-php8.3-fpm
+    restart: "no"
+    user: "0:0"
+    volumes:
+      - wp_core:/var/www/html
+      - uploads:/data/uploads
+      - backups:/data/backups
+      - page_cache:/data/page_cache
+    entrypoint:
+      - sh
+      - -c
+      - |
+        cd /var/www/html
+        mkdir -p wp-content/themes wp-content/plugins wp-content/languages wp-content/upgrade wp-content/uploads
+        chown 33:33 . wp-content wp-content/* /data/uploads /data/backups /data/page_cache
+
+  wordpress:
+    image: wordpress:6-php8.3-fpm
+    restart: unless-stopped
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DISABLE_WP_CRON: "true"
+      BF_BACKUP_DIR: /var/backups/wordpress
+      BF_NGINX_CACHE_DIR: /var/cache/nginx/wp
+    volumes:
+      - wp_core:/var/www/html
+      - ./docker/wp-config.php:/var/www/html/wp-config.php:ro
+      - ./config:/var/www/config:ro
+      - ./wp-content/themes/botansfree:/var/www/html/wp-content/themes/botansfree:ro
+      - ./wp-content/plugins/botansfree-core:/var/www/html/wp-content/plugins/botansfree-core:ro
+      - uploads:/var/www/html/wp-content/uploads
+      - backups:/var/backups/wordpress
+      - page_cache:/var/cache/nginx/wp
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-botansfree.ini:ro
+
+  nginx:
+    image: nginx:1.27
+    restart: unless-stopped
+    depends_on: [wordpress]
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - wp_core:/var/www/html:ro
+      - ./wp-content/themes/botansfree:/var/www/html/wp-content/themes/botansfree:ro
+      - ./wp-content/plugins/botansfree-core:/var/www/html/wp-content/plugins/botansfree-core:ro
+      - uploads:/var/www/html/wp-content/uploads:ro
+      - page_cache:/var/cache/nginx/wp
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/shared.inc:/etc/nginx/snippets/shared.inc:ro
+      - ./docker/nginx/site.inc:/etc/nginx/snippets/site.inc:ro
+      - ./docker/nginx/cloudflare.inc:/etc/nginx/snippets/cloudflare.inc:ro
+      - ./docker/certbot/conf:/etc/letsencrypt:ro
+      - ./docker/certbot/www:/var/www/certbot:ro
+
+  # WordPress scheduled tasks, every minute (WP-Cron is off for visitors).
+  cron:
+    image: wordpress:cli-php8.3
+    restart: unless-stopped
+    user: "33:33"
+    depends_on: [wordpress]
+    env_file: .env
+    environment:
+      DB_HOST: db
+      BF_BACKUP_DIR: /var/backups/wordpress
+      BF_NGINX_CACHE_DIR: /var/cache/nginx/wp
+    volumes:
+      - wp_core:/var/www/html
+      - ./docker/wp-config.php:/var/www/html/wp-config.php:ro
+      - ./config:/var/www/config:ro
+      - ./wp-content/themes/botansfree:/var/www/html/wp-content/themes/botansfree:ro
+      - ./wp-content/plugins/botansfree-core:/var/www/html/wp-content/plugins/botansfree-core:ro
+      - uploads:/var/www/html/wp-content/uploads
+      - backups:/var/backups/wordpress
+      - page_cache:/var/cache/nginx/wp
+      - ./scripts:/var/www/scripts:ro
+    entrypoint: ["sh", "-c", "while :; do wp cron event run --due-now --quiet --path=/var/www/html || true; sleep 60; done"]
+
+  # Independent nightly backup: full SQL dump + uploads, kept BACKUP_KEEP_DAYS days.
+  backup:
+    image: mariadb:11.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - uploads:/data/uploads:ro
+      - backups:/backups
+    entrypoint: ["bash", "/backup.sh", "--loop"]
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - ./docker/certbot/conf:/etc/letsencrypt
+      - ./docker/certbot/www:/var/www/certbot
+    entrypoint: ["sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+
+volumes:
+  db:
+  wp_core:
+  uploads:
+  backups:
+  page_cache:

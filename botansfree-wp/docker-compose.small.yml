@@ -1,0 +1,23 @@
+# For a server with ~2 GB RAM shared with other programs: smaller caches and
+# hard memory limits, so the site can never push its neighbours out of memory.
+# Turn on by adding the file to COMPOSE_FILE in .env.
+services:
+  db:
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --innodb-log-buffer-size=8M
+      - --key-buffer-size=8M
+      - --max-connections=30
+      - --performance-schema=OFF
+    mem_limit: 300m
+  wordpress:
+    mem_limit: 384m
+    volumes:
+      - ./docker/php/small-fpm.conf:/usr/local/etc/php-fpm.d/zzz-small.conf:ro
+      - ./docker/php/small.ini:/usr/local/etc/php/conf.d/zzz-small.ini:ro
+  nginx:
+    mem_limit: 96m
+  cron:
+    mem_limit: 256m
+  backup:
+    mem_limit: 128m

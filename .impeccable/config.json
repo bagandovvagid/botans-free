@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "botansfree-wp/wp-content/themes/botansfree/assets/css/main.css"
+        ],
+        "createdAt": "2026-12-17T22:47:01.311Z",
+        "reason": "Claude decided: brand logo supplied by user is a mint-to-blue gradient; gradient is used only on short accent words and the wordmark, body text is solid"
+      }
+    ]
+  }
+}

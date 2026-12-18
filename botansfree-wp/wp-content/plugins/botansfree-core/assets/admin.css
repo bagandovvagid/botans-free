@@ -1,0 +1,23 @@
+/* BotansFree admin */
+.bf-admin__title{display:flex;align-items:center;gap:10px}
+.bf-admin__logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#8cf5c6,#00e5ff 45%,#1e6bff 80%,#1631ff)}
+.bf-admin__intro{max-width:780px;font-size:14px}
+.bf-admin__card{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:16px 20px;margin-top:24px;max-width:780px}
+.bf-admin__card h2{margin-top:0}
+.bf-inline-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.bf-modules{display:grid;gap:10px;max-width:780px}
+.bf-module{display:block;padding:10px 12px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
+.bf-fields th{width:220px}
+.bf-status{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#f0f0f1}
+.bf-status--new,.bf-status--pending{background:#e5f1ff;color:#0a4b9c}
+.bf-status--in_work{background:#fff4d6;color:#7a5a00}
+.bf-status--done,.bf-status--paid{background:#dff7ea;color:#0b6b3a}
+.bf-status--spam,.bf-status--canceled{background:#fde8e8;color:#9b1c1c}
+.bf-widget{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.bf-widget li{margin:0;padding:10px;border:1px solid #f0f0f1;border-radius:8px}
+.bf-widget strong{font-size:20px;display:block}
+.bf-widget__leads li{display:flex;justify-content:space-between;gap:8px}
+.bf-widget__leads span{color:#787c82}
+.bf-backups{margin-top:16px;max-width:980px}
+.bf-danger{color:#b32d2e}
+.bf-image-field__preview{display:block;max-width:240px;max-height:126px;margin-bottom:8px;border-radius:6px}
