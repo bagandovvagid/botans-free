@@ -38,6 +38,7 @@ final class Seo extends Module {
 		add_filter( 'wp_sitemaps_add_provider', array( $this, 'sitemap_providers' ), 10, 2 );
 		add_action( 'add_meta_boxes', array( $this, 'meta_box' ) );
 		add_action( 'save_post', array( $this, 'save' ) );
+		add_action( 'template_redirect', array( $this, 'legacy_redirects' ), 0 );
 
 		if ( self::external_seo_active() ) {
 			return;
@@ -331,6 +332,70 @@ final class Seo extends Module {
 				$list
 			),
 		);
+	}
+
+	/* ---- addresses of the old static site ------------------------------- */
+
+	/**
+	 * The previous botansfree.ru was a static site (index.html, catalog.html,
+	 * bot.html?bot=… and so on). Its addresses lead permanently (301) to the
+	 * matching new pages, so bookmarks, links in Telegram and search rankings
+	 * keep working.
+	 */
+	public function legacy_redirects(): void {
+		if ( ! is_404() && ! is_front_page() ) {
+			return;
+		}
+		$path = strtolower( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$page = trim( (string) $path, '/' );
+		if ( ! str_ends_with( $page, '.html' ) ) {
+			return;
+		}
+
+		$target = '';
+		switch ( $page ) {
+			case 'index.html':
+				$target = home_url( '/' );
+				break;
+			case 'catalog.html':
+				$target = (string) get_post_type_archive_link( 'bf_bot' );
+				break;
+			case 'faq.html':
+				$target = (string) get_post_type_archive_link( 'bf_faq' );
+				break;
+			case 'contacts.html':
+				$contacts = get_page_by_path( 'contacts' );
+				$target   = $contacts ? (string) get_permalink( $contacts ) : home_url( '/' );
+				break;
+			case 'vpn.html':
+				$target = home_url( '/' ); // The VPN offer is no longer on the site.
+				break;
+			case 'bot.html':
+				// Old ?bot= keys → catalog slugs.
+				$map = array(
+					'archiver'   => 'bot-archiver',
+					'ai'         => 'ai-bot',
+					'shop'       => 'shop-bot',
+					'support'    => 'support-bot',
+					'booking'    => 'booking-bot',
+					'broadcast'  => 'mailing-bot',
+					'paywall'    => 'channel-access',
+					'moderator'  => 'moderator',
+					'community'  => 'gamification',
+					'monitoring' => 'monitoring',
+					'docs'       => 'doc-ai',
+					'miniapp'    => 'mini-app',
+				);
+				$key    = isset( $_GET['bot'] ) ? sanitize_key( wp_unslash( $_GET['bot'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+				$bot    = isset( $map[ $key ] ) ? get_page_by_path( $map[ $key ], OBJECT, 'bf_bot' ) : null;
+				$target = $bot ? (string) get_permalink( $bot ) : (string) get_post_type_archive_link( 'bf_bot' );
+				break;
+		}
+
+		if ( $target ) {
+			wp_safe_redirect( $target, 301, 'BotansFree' );
+			exit;
+		}
 	}
 
 	/* ---- sitemap & robots -------------------------------------------- */

@@ -743,6 +743,13 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .prose blockquote { margin-inline: 0; padding: 18px 22px; border: 1px solid var(--line-strong); background: var(--tile); border-radius: var(--radius-sm); color: var(--text); font-size: 1.1rem; }
 .prose code { padding: 2px 6px; border-radius: 6px; background: var(--surface-2); font-size: 0.9em; }
 .prose table { width: 100%; border-collapse: collapse; }
+.prose .bot-about { font-size: 1.2rem; color: var(--text); line-height: 1.55; }
+.prose .bot-audience { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.prose .bot-audience li { margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 0.92rem; }
+.prose .bot-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; align-items: start; }
+.prose .bot-shots figure { margin: 0; padding: 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); }
+.prose .bot-shots img { width: 100%; height: auto; border-radius: 12px; }
+.prose figcaption { margin-top: 10px; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
 .prose th, .prose td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 
 .callout { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 40px; background: linear-gradient(140deg, rgba(34, 227, 255, 0.08), rgba(51, 65, 255, 0.08)); }

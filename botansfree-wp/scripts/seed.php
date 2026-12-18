@@ -294,6 +294,86 @@ foreach ( $pricing as $slug => [ $tiers, $addons ] ) {
 	}
 }
 
+// ---- Bot descriptions carried over from the old static site --------------
+// scripts/content/bots.json + screenshots; runs once (option bf_old_content_v1).
+if ( ! get_option( 'bf_old_content_v1' ) && is_readable( __DIR__ . '/content/bots.json' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$old = json_decode( (string) file_get_contents( __DIR__ . '/content/bots.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+	$import_image = static function ( string $file, string $alt, int $parent ): int {
+		$found = get_posts( array( 'post_type' => 'attachment', 'meta_key' => '_bf_source_file', 'meta_value' => $file, 'numberposts' => 1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		if ( $found ) {
+			return (int) $found[0];
+		}
+		$path = __DIR__ . '/content/' . $file;
+		if ( ! is_readable( $path ) ) {
+			return 0;
+		}
+		$upload = wp_upload_bits( $file, null, (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! empty( $upload['error'] ) ) {
+			return 0;
+		}
+		$type = wp_check_filetype( $upload['file'] );
+		$id   = wp_insert_attachment( array( 'post_mime_type' => $type['type'], 'post_title' => $alt, 'post_status' => 'inherit' ), $upload['file'], $parent );
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+		update_post_meta( $id, '_bf_source_file', $file );
+		return (int) $id;
+	};
+
+	foreach ( (array) $old as $slug => $data ) {
+		$bot = get_page_by_path( $slug, OBJECT, 'bf_bot' );
+		if ( ! $bot ) {
+			continue;
+		}
+		$blocks = array();
+		if ( ! empty( $data['about'] ) ) {
+			$blocks[] = '<!-- wp:paragraph {"className":"bot-about"} --><p class="bot-about">' . esc_html( $data['about'] ) . '</p><!-- /wp:paragraph -->';
+		}
+		if ( ! empty( $data['forWhom'] ) ) {
+			$blocks[] = '<!-- wp:heading --><h2 class="wp-block-heading">Для кого</h2><!-- /wp:heading -->';
+			$items    = implode( '', array_map( static fn( $w ) => '<!-- wp:list-item --><li>' . esc_html( $w ) . '</li><!-- /wp:list-item -->', $data['forWhom'] ) );
+			$blocks[] = '<!-- wp:list {"className":"bot-audience"} --><ul class="wp-block-list bot-audience">' . $items . '</ul><!-- /wp:list -->';
+		}
+		if ( ! empty( $data['examples']['items'] ) ) {
+			$blocks[] = '<!-- wp:heading --><h2 class="wp-block-heading">Как это выглядит</h2><!-- /wp:heading -->';
+			$blocks[] = '<!-- wp:paragraph --><p>' . esc_html( $data['examples']['intro'] ) . '</p><!-- /wp:paragraph -->';
+			$figures  = '';
+			foreach ( $data['examples']['items'] as $shot ) {
+				$id = $import_image( $shot['file'], $shot['alt'], $bot->ID );
+				if ( ! $id ) {
+					continue;
+				}
+				$src      = wp_get_attachment_image_url( $id, 'large' );
+				$figures .= '<!-- wp:image {"id":' . $id . ',"sizeSlug":"large"} --><figure class="wp-block-image size-large"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $shot['alt'] ) . '" class="wp-image-' . $id . '"/><figcaption class="wp-element-caption">' . esc_html( $shot['caption'] ) . '</figcaption></figure><!-- /wp:image -->';
+			}
+			$blocks[] = '<!-- wp:group {"className":"bot-shots"} --><div class="wp-block-group bot-shots">' . $figures . '</div><!-- /wp:group -->';
+		}
+		if ( ! empty( $data['demoText'] ) ) {
+			$blocks[] = '<!-- wp:paragraph --><p>' . esc_html( $data['demoText'] ) . '</p><!-- /wp:paragraph -->';
+		}
+		if ( ! empty( $data['news'] ) ) {
+			$blocks[] = '<!-- wp:paragraph --><p>' . wp_kses( $data['news'], array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ) ) ) . '</p><!-- /wp:paragraph -->';
+		}
+		$update = array( 'ID' => $bot->ID );
+		if ( '' === trim( $bot->post_content ) && $blocks ) {
+			$update['post_content'] = implode( "\n\n", $blocks );
+		}
+		if ( ! empty( $data['about'] ) ) {
+			$update['post_excerpt'] = get_post_field( 'post_excerpt', $bot->ID ) ?: $data['about'];
+		}
+		wp_update_post( $update );
+		// The owner's own wording of features replaces the starter text.
+		if ( ! empty( $data['features'] ) ) {
+			update_post_meta( $bot->ID, '_bf_features', implode( "\n", $data['features'] ) );
+		}
+		if ( ! empty( $data['demo'] ) ) {
+			update_post_meta( $bot->ID, '_bf_demo_url', esc_url_raw( $data['demo'] ) );
+		}
+	}
+	update_option( 'bf_old_content_v1', 1, false );
+}
+
 $calculator = bf_seed_page( 'calculator', 'Калькулятор стоимости', '', 'page-templates/calculator.php' );
 bf_seed_page( 'account', 'Личный кабинет', '', 'page-templates/account.php', true );
 
