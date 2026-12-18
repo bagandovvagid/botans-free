@@ -116,9 +116,11 @@ php -S localhost:8090 -t .local/wordpress scripts/dev-router.php
 
 Нужен VPS с Docker и Docker Compose (Ubuntu 22.04+ подойдёт), 1 ГБ RAM и больше.
 
-> **Переезд с GitHub Pages.** Сейчас botansfree.ru открывается через GitHub Pages из этого репозитория. После слияния ветки с новым сайтом в `main` старых страниц в репозитории не будет, и GitHub Pages перестанет показывать сайт. Поэтому порядок такой: сначала запустите новый сайт на сервере (шаги ниже) и проверьте его по IP или временному домену, затем переключите DNS, и только потом сливайте ветку и выключайте Pages в настройках репозитория (*Settings → Pages*).
+> **Где сайт работает сейчас.** С 18 декабря 2026 botansfree.ru открывается с сервера `77.105.129.90`, рядом с мини-приложением `app.botansfree.ru`. Код сайта лежит в `/opt/botansfree-site` (ветка `main`), общий nginx и сертификаты в `/opt/botansfree/deploy`. GitHub Pages больше не используется. Шаги ниже нужны для установки на новый сервер.
+>
+> **Обновить код на сервере:** `cd /opt/botansfree-site && git pull`, затем в папке `botansfree-wp` выполнить `docker compose up -d`. В папке `/opt/botansfree` команду `git pull` не запускайте: там остались несохранённые правки старого сайта и рабочие файлы nginx.
 
-**1. DNS.** В панели Cloudflare (DNS домена обслуживает она) замените записи `botansfree.ru` и `www.botansfree.ru`: вместо адресов GitHub Pages (185.199.108–111.153) укажите IP сервера. Если для `www` была CNAME-запись на `bagandovvagid.github.io`, замените её A-записью на тот же IP. Подождите, пока записи обновятся (`dig +short botansfree.ru`).
+**1. DNS.** В панели Cloudflare (DNS домена обслуживает она) направьте A-запись `botansfree.ru` на IP сервера, а `www` сделайте CNAME на `botansfree.ru`. У обеих записей должно быть серое облако, *DNS only* (почему, см. раздел «Cloudflare» ниже). Подождите, пока записи обновятся (`dig +short botansfree.ru`).
 
 **2. Код и настройки.**
 
@@ -154,7 +156,7 @@ nano .env
 1. Узнайте адрес шлюза Docker, через который общий nginx ходит к приложениям. В `deploy/nginx.conf` это `172.18.0.1`.
 2. В `.env` включите две строки: `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml:docker-compose.small.yml` и `PROXY_BIND=172.18.0.1:8092`. Файл `small` ограничивает память, чтобы сайт не мешал ботам; на просторном сервере его можно убрать. Нужен Docker Compose 2.24.4 или новее (`apt install --no-install-recommends docker-compose-v2`).
 3. Вместо шага 3 выше выполните `docker compose up -d`, затем `./scripts/docker-install.sh`.
-4. Проверьте сайт прямо на сервере, пока домен ещё на GitHub Pages: `curl -I -H 'Host: botansfree.ru' http://172.18.0.1:8092/` должен ответить `200`.
+4. Проверьте сайт прямо на сервере, ещё до переключения домена: `curl -I -H 'Host: botansfree.ru' http://172.18.0.1:8092/` должен ответить `200`.
 5. Чтобы переключить домен без перерыва, создайте временный сертификат в папке `deploy/certbot/conf/temporary/botansfree.ru/` и добавьте в `deploy/nginx.conf` блоки из `docker/nginx/host-proxy.conf.example` с путями к нему. Сначала сделайте копию файла, потом проверьте и примените: `nginx -t`, `nginx -s reload` (через `docker exec deploy_nginx_1`).
 6. Переключите DNS (см. ниже) и получите настоящий сертификат:
 
@@ -163,10 +165,19 @@ docker exec deploy_certbot_1 certbot certonly --webroot -w /var/www/certbot -d b
 ```
 
 7. Замените в `deploy/nginx.conf` пути `temporary` на `live`, снова `nginx -t` и `reload`.
+8. Certbot продлевает сертификаты сам, но nginx должен их перечитать. На сервере это делает задание `/etc/cron.d/botansfree-nginx-reload` (раз в сутки):
+
+```
+17 4 * * * root /usr/bin/docker exec deploy_nginx_1 nginx -s reload >/dev/null 2>&1
+```
+
+В варианте со своим HTTPS такое же задание нужно для контейнера `botansfree-nginx-1`.
 
 ### Cloudflare
 
-DNS домена обслуживает Cloudflare, поэтому записи меняются там, а не у регистратора. В разделе *SSL/TLS* режим должен быть **Full (strict)**: в режиме *Flexible* сайт уйдёт в бесконечную переадресацию. Пока на сервере временный сертификат, поставьте **Full** и оставьте оранжевое облако включённым; после получения настоящего переключите на **Full (strict)**.
+DNS домена обслуживает Cloudflare, поэтому записи меняются там, а не у регистратора. Облако у `botansfree.ru` и `www` должно быть **серым** (*DNS only*). Проверка 18 декабря 2026: с оранжевым облаком ответы на российском домашнем интернете обрывались примерно на 20 КБ и страницы зависали, а напрямую с сервера загружались целиком.
+
+Если когда-нибудь включите оранжевое облако, поставьте в *SSL/TLS* режим **Full (strict)**: в режиме *Flexible* сайт уйдёт в бесконечную переадресацию.
 
 ## Telegram, оплата, аналитика
 
