@@ -17,9 +17,9 @@ ENGINE = HERE.parents[1] / "botansfree-wp/wp-content/themes/botansfree/assets/js
 
 # имя: (заголовок, подпись, фигура)
 COVERS = {
-    "menu": ("Боты под ключ", "Подбор, цены и заказ", "logo"),
+    "menu": ("Боты<br>под ключ", "Подбор, цены и заказ", "logo"),
     "catalog": ("Каталог", "Все боты и цены", "orbit"),
-    "pick": ("Подбор бота", "Два вопроса, и готово", "pick"),
+    "pick": ("Подбор<br>бота", "Два вопроса, и готово", "pick"),
     "faq": ("Вопросы и ответы", "Сроки, оплата, поддержка", "bubble"),
     "steps": ("Как всё проходит", "От идеи до запуска", "plane"),
     "support": ("Бот поддержки", "Отвечает сразу и ничего не теряет", "bubble"),
@@ -203,13 +203,17 @@ PAGE = """<!doctype html><meta charset="utf-8">
 *{box-sizing:border-box;margin:0}body{width:1280px;height:640px;overflow:hidden;background:#151514;color:#f0efea;position:relative}
 body::before{content:"";position:absolute;right:-60px;top:-110px;width:860px;height:860px;background:radial-gradient(closest-side,rgba(47,123,255,.34),transparent)}
 [data-hero-3d]{position:absolute;right:-20px;top:-70px;width:780px;height:780px}canvas{width:100%;height:100%}
+.wide [data-hero-3d]{right:-30px;top:-58px;width:756px;height:756px}.wide h1{top:200px;width:520px}
 h1{position:absolute;left:72px;top:236px;width:620px;font:700 84px/1.02 Manrope;letter-spacing:-.035em}
 h1 small{display:block;margin-top:24px;font:400 34px/1.3 Onest;letter-spacing:0;color:#bfbeb7}
 b{position:absolute;left:72px;top:64px;font:700 34px/1 Manrope;letter-spacing:-.02em}
 </style><b>BotansFree</b><h1></h1>
 <div data-tilt><div data-hero-3d><canvas></canvas></div></div>
 <script>window.COVERS = __COVERS__; window.NAMES = __NAMES__;
+const POSES = { logo: [-0.258, 0.047, -0.661, 8.5], pick: [0.2, -0.07, 2.65, 4], orbit: [0.3, 0.05, 2.2, 9.2] };
 const c = COVERS[new URLSearchParams(location.search).get('c') || 'menu'];
+const POSE = POSES[c[2]] || [-0.3, -0.04, 0, 2.4];
+if (POSES[c[2]]) document.documentElement.className = 'wide';
 document.querySelector('h1').innerHTML = c[0] + '<small>' + c[1] + '</small>';</script>
 <script>__ENGINE__</script>"""
 
@@ -241,8 +245,12 @@ def main() -> None:
     )
     swap("\t\t\tSATELLITES.forEach((s, i) => {", "\t\t\t(hero ? [] : SATELLITES).forEach((s, i) => {")
     swap("if (reduce.matches) {", "if (true) {")
-    swap("look.yaw = -0.32;\n\t\t\tlook.pitch = 0.12;", "look.yaw = c[2] === 'orbit' ? 0.34 : -0.3;\n\t\t\tlook.pitch = -0.04;")
-    swap("scene.draw(1.2, 1)", "scene.draw(c[2] === 'orbit' ? 9.2 : c[2] === 'pick' ? 5.1 : 2.4, 1)")
+    # Ракурсы обложек с логотипом: поворот, наклон, сдвиг фигурок по кольцам, время.
+    # Подобраны так, чтобы все четыре фигурки были видны. "logo" — кадр 510 видео
+    # из папки avatar, его выбрал владелец.
+    swap("look.yaw = -0.32;\n\t\t\tlook.pitch = 0.12;", "[look.yaw, look.pitch] = POSE;")
+    swap("scene.draw(1.2, 1)", "scene.draw(POSE[3], 1)")
+    swap("const a = s.at + time * rg.speed;", "const a = s.at + POSE[2] * Math.sign(rg.speed);")
     html = PAGE.replace("__COVERS__", json.dumps(COVERS, ensure_ascii=False)).replace("__NAMES__", json.dumps(names)).replace("__ENGINE__", js)
     Path(sys.argv[1]).write_text(html, encoding="utf-8")
     print(" ".join(COVERS))
