@@ -11,14 +11,14 @@ if ( ! post_type_exists( 'bf_bot' ) ) {
 $featured = get_posts(
 	array(
 		'post_type'      => 'bf_bot',
-		'posts_per_page' => 5,
+		'posts_per_page' => 8,
 		'meta_key'       => '_bf_featured', // phpcs:ignore WordPress.DB.SlowDBQuery
 		'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery
 		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 	)
 );
 if ( ! $featured ) {
-	$featured = get_posts( array( 'post_type' => 'bf_bot', 'posts_per_page' => 5, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
+	$featured = get_posts( array( 'post_type' => 'bf_bot', 'posts_per_page' => 8, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
 }
 if ( ! $featured ) {
 	return;
@@ -29,7 +29,8 @@ $total = (int) wp_count_posts( 'bf_bot' )->publish;
 	<div class="container">
 		<div class="section__head section__head--split">
 			<div>
-				<h2 class="section__title" id="bots-title">Готовые сценарии и любые под вашу задачу</h2>
+				<h2 class="section__title" id="bots-title">Готовые боты для частых задач</h2>
+				<p class="section__lead">Нет подходящего? Напишем бота с нуля под вашу задачу.</p>
 			</div>
 			<div class="section__actions">
 				<?php $calc = get_page_by_path( 'calculator' ); ?>

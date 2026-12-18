@@ -98,7 +98,7 @@
 			onComplete: finish,
 		});
 
-		// About 5.5 seconds in all.
+		// About 4.8 seconds in all.
 		tl.addLabel('draw', 0.15)
 			.to(brush, { p: 1, duration: 2.3, ease: 'power1.inOut', onUpdate: () => drawAt(brush.p) }, 'draw')
 			.to(mark, { scale: 1, rotationY: 0, rotationX: 0, duration: 2.9, ease: 'power2.out' }, 'draw')
@@ -109,7 +109,7 @@
 			.to(chars, { yPercent: 0, duration: 0.8, stagger: 0.045, ease: 'power4.out' }, 'word')
 			.to(tagline, { autoAlpha: 1, y: 0, duration: 0.6 }, 'word+=0.55')
 
-			.addLabel('exit', 'word+=2.25')
+			.addLabel('exit', 'word+=1.6')
 			.to([q('[data-intro-word]'), tagline], { autoAlpha: 0, y: -16, duration: 0.45, ease: 'power2.in' }, 'exit')
 			.to(fly, { t: 1, duration: 0.95, ease: 'power3.inOut', onStart: flyStart, onUpdate: flyUpdate }, 'exit+=0.05')
 			// The page fades in under the flying mark; the hero starts its own entrance.

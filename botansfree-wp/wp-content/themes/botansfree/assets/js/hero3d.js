@@ -2,13 +2,13 @@
  * The logo on the first screen as a real 3D object (WebGL 2, no libraries).
  *
  * The folded ribbon is five plates cut along the outlines of the logo and laid
- * over each other the way the ribbon folds. Bevels, the engraved line and the
+ * over each other the way the ribbon folds. The same folds are laid on the other
+ * side of the stem, so the logo looks finished from the back as well. Bevels, the engraved line and the
  * soft shadows between the plates come from distance fields of those outlines.
  * What a bot works with circles around on two rings: a message, a payment
  * card, a calendar and the Telegram plane.
  *
- * The logo looks at the pointer; on phones and tablets it follows the tilt of
- * the device. A tap spins it. Without WebGL 2 the flat picture stays in place.
+ * The logo looks at the pointer; on phones and tablets it turns with the device. A tap spins it. Without WebGL 2 the flat picture stays in place.
  */
 (() => {
 	'use strict';
@@ -30,6 +30,7 @@
 	 * axis + stops: the colour gradient. over: plates lying on top of it.
 	 * ---------------------------------------------------------------- */
 	const THICK = 17;
+	const FLAT = 0.72; // how tightly the folds are pressed together
 	const SHAPES = [
 		{ // the stem, down to the inner side of the lower left curl
 			pts: [[75, 92], [168, 92], [168, 420], [169, 430, 1], [178, 447, 1], [200, 455, 1], [160, 477], [122, 496, 1], [95, 495, 1], [72, 482, 1], [60, 464, 1], [64, 432, 1], [75, 405]],
@@ -170,21 +171,21 @@
 		const data = [];
 		const ranges = [];
 		const field = new Float32Array(SDF * SDF * SHAPES.length);
-		SHAPES.forEach((shape, n) => {
+		const add = (shape, n, side) => {
 			let p = outline(shape.pts);
 			if (area(p) < 0) p = p.reverse();
 			distanceField(p, field, n * SDF * SDF);
-			const start = data.length / 8;
 			const thick = shape.kind ? 62 : THICK;
-			const zAt = (x) => shape.z[0] + shape.z[1] * x - (shape.kind ? 0 : 17);
-			const tilt = Math.hypot(1, shape.z[1]);
+			const lean = shape.z[1] * side * FLAT;
+			const zAt = (x) => shape.z[0] * side * FLAT + lean * x;
+			const tilt = Math.hypot(1, lean);
 			const push = (pt, z, nx, ny, nz, wall) => data.push(pt[0] - 256, 256 - pt[1], z, nx, ny, nz, n, wall);
 			const tris = triangulate(p);
 			for (let i = 0; i < tris.length; i += 3) {
 				const t = [p[tris[i]], p[tris[i + 1]], p[tris[i + 2]]];
 				// Image space has y down, so this order faces the viewer after the flip.
-				[t[0], t[2], t[1]].forEach((pt) => push(pt, zAt(pt[0]) + thick / 2, -shape.z[1] / tilt, 0, 1 / tilt, 0));
-				t.forEach((pt) => push(pt, zAt(pt[0]) - thick / 2, shape.z[1] / tilt, 0, -1 / tilt, 0));
+				[t[0], t[2], t[1]].forEach((pt) => push(pt, zAt(pt[0]) + thick / 2, -lean / tilt, 0, 1 / tilt, 0));
+				t.forEach((pt) => push(pt, zAt(pt[0]) - thick / 2, lean / tilt, 0, -1 / tilt, 0));
 			}
 			const normals = p.map((a, i) => {
 				const b = p[(i + 1) % p.length];
@@ -209,6 +210,11 @@
 				push(a, af, na[0], na[1], 0, 1); push(b, bf, nb[0], nb[1], 0, 1); push(a, ab, na[0], na[1], 0, 1);
 				push(b, bf, nb[0], nb[1], 0, 1); push(b, bb, nb[0], nb[1], 0, 1); push(a, ab, na[0], na[1], 0, 1);
 			});
+		};
+		SHAPES.forEach((shape, n) => {
+			const start = data.length / 8;
+			add(shape, n, 1);
+			if (!shape.kind && n) add(shape, n, -1); // the back; the stem is shared
 			ranges.push([start, data.length / 8 - start]);
 		});
 		return { data: new Float32Array(data), ranges, field };
@@ -309,8 +315,8 @@
 					float run = fract(s / 881.0 - uTime * 0.2);
 					glow = line * (smoothstep(0.72, 1.0, run) * smoothstep(1.0, 0.992, run) + uPulse * 0.8);
 					// Soft shadows of the plates above; they slide as the logo turns.
-					if (n.z > 0.0) {
-						vec2 off = vPx + vec2(-5.0, 7.0) + uLook * vec2(16.0, -16.0);
+					{
+						vec2 off = vPx + vec2(-5.0 * sign(n.z), 7.0) + uLook * vec2(16.0, -16.0);
 						ivec3 over = ivec3(uOver[id]);
 						if (over.x != id) {
 							float s0 = min(sdf(off, over.x), min(sdf(off, over.y), sdf(off, over.z)));
@@ -463,8 +469,8 @@
 		});
 		canvas.addEventListener('pointercancel', () => { drag = null; });
 
-		// Tilt. The logo keeps facing the person: their direction is remembered in
-		// the frame of the room and slowly follows the way the device is held.
+		// Tilt. The direction to the person is remembered in the frame of the room and
+		// slowly follows the way the device is held, so any pose becomes the neutral one.
 		let person = null;
 		let lastTilt = 0;
 		const ask = visual.querySelector('[data-tilt-ask]');
@@ -484,8 +490,10 @@
 			const dot = (m) => person[0] * m[0] + person[1] * m[1] + person[2] * m[2];
 			const turn = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * k;
 			const [x, y, z] = [dot(X), dot(Y), Math.max(dot(Z), 0.2)];
-			const sx = x * Math.cos(turn) + y * Math.sin(turn);
-			const sy = y * Math.cos(turn) - x * Math.sin(turn);
+			// From the axes of the device to the axes of the screen; minus, because the
+			// logo turns together with the hand.
+			const sx = y * Math.sin(turn) - x * Math.cos(turn);
+			const sy = -y * Math.cos(turn) - x * Math.sin(turn);
 			if (!drag) aim(Math.atan(sx / z) * 1.9, Math.atan(sy / z) * 1.7);
 		};
 		if (!('DeviceOrientationEvent' in window) || !window.matchMedia('(any-pointer: coarse)').matches) return;
@@ -700,9 +708,6 @@
 		spin.angle += spin.v * dt;
 		pulse *= Math.exp(-dt * 1.6);
 
-		// The chat and the notes around it lean with the logo (see main.css).
-		visual.style.setProperty('--rx', (look.yaw / MAX_YAW).toFixed(3));
-		visual.style.setProperty('--ry', (-look.pitch / MAX_PITCH).toFixed(3));
 		if (scene) {
 			const p = clamp(time / 1.5, 0, 1);
 			scene.draw(time, 1 - Math.pow(1 - p, 4));

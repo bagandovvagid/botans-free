@@ -13,7 +13,7 @@ $total   = (int) wp_count_posts( 'bf_bot' )->publish;
 
 bf_page_hero(
 	$current ? $current->name : 'Каталог Telegram-ботов',
-	$current && $current->description ? $current->description : 'Готовые сценарии с понятной ценой. Любой из них доработаем под вашу задачу — или соберём бота с нуля.',
+	$current && $current->description ? $current->description : 'Готовые боты с понятной ценой. Любого доработаем под вашу задачу или напишем нового с нуля.',
 	$current ? array( array( 'Каталог', get_post_type_archive_link( 'bf_bot' ) ), $current->name ) : array( 'Каталог' )
 );
 ?>
@@ -46,7 +46,7 @@ bf_page_hero(
 			}
 			?>
 			<article class="card bot-card bot-card--custom reveal" data-always>
-				<h3 class="bot-card__title">Не нашли свой сценарий?</h3>
+				<h3 class="bot-card__title">Не нашли подходящего?</h3>
 				<p class="bot-card__text">Соберём бота под вашу задачу с нуля — опишите её в двух словах.</p>
 				<?php echo bf_button( 'Обсудить задачу', '#lead', 'primary' ); // phpcs:ignore ?>
 			</article>

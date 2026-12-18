@@ -57,7 +57,7 @@ def menu() -> Screen:
 def catalog() -> Screen:
     return Screen(
         "catalog",
-        "<b>Каталог</b>\n\nВыберите раздел. Любой сценарий доработаем под вашу задачу.",
+        f"<b>Каталог</b>\n\nГотовых ботов: {len(BOTS)}. Выберите раздел. Любого доработаем под вашу задачу.",
         rows(
             *[[go(title, f"group:{key}")] for key, (title, _bots) in GROUPS.items()],
             [go("Помогите выбрать", "pick", "primary")],

@@ -401,6 +401,7 @@ if ( $price_q && str_contains( $price_q[0]->post_content, '2 500 ₽' ) ) {
 
 require __DIR__ . '/updates/1.2.0.php';
 require __DIR__ . '/updates/1.3.0.php';
+require __DIR__ . '/updates/1.4.0.php';
 
 // Calculator in both menus (added once, right after «Каталог»).
 foreach ( array( 'Главное меню', 'Подвал' ) as $menu_name ) {

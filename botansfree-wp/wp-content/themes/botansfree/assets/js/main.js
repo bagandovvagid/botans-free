@@ -165,7 +165,7 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * Hero chat demo: the dialogue plays once and stays on screen
+	 * Hero chat demo: the dialogue plays once, then the chat can be put away
 	 * ---------------------------------------------------------------- */
 	const chat = $('[data-chat]');
 	if (chat) {
@@ -174,6 +174,29 @@
 		typing.className = 'msg msg--bot msg--typing';
 		typing.innerHTML = '<i></i><i></i><i></i>';
 		const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+		// The dialogue is over: the visitor may put the chat away to see the logo
+		// and bring it back.
+		const visual = chat.closest('.hero__visual');
+		const closeBtn = $('[data-chat-close]');
+		const openBtn = $('[data-chat-open]');
+		const finished = () => {
+			$('[data-chat-input]').hidden = true;
+			closeBtn.hidden = false;
+		};
+		const setChat = async (open) => {
+			visual.classList.toggle('is-chat-hidden', !open);
+			if (open) openBtn.hidden = true;
+			else {
+				if (!reduceMotion.matches) await wait(260);
+				openBtn.hidden = false;
+			}
+			(open ? closeBtn : openBtn).focus({ preventScroll: true });
+			// On a phone the block gets shorter: keep the logo and the button in view.
+			if (!open && openBtn.getBoundingClientRect().top < 80) visual.scrollIntoView({ block: 'start' });
+		};
+		closeBtn.addEventListener('click', () => setChat(false));
+		openBtn.addEventListener('click', () => setChat(true));
 
 		const play = async () => {
 			for (const msg of messages) {
@@ -186,12 +209,27 @@
 				}
 				msg.hidden = false;
 			}
+			await wait(900);
+			finished();
 		};
 
 		if (messages.length && !reduceMotion.matches) {
+			chat.style.minHeight = `${chat.offsetHeight}px`; // the page below must not jump as messages come
 			messages.forEach((msg) => { msg.hidden = true; });
-			if (root.classList.contains('bf-intro')) document.addEventListener('bf:intro-done', play, { once: true });
-			else play();
+			// On a phone the chat is below the fold: wait until it is seen.
+			const watch = () => {
+				if (!('IntersectionObserver' in window)) { play(); return; }
+				const io = new IntersectionObserver(([entry]) => {
+					if (!entry.isIntersecting) return;
+					io.disconnect();
+					play();
+				}, { threshold: 0.35 });
+				io.observe($('[data-chat-box]'));
+			};
+			if (root.classList.contains('bf-intro')) document.addEventListener('bf:intro-done', watch, { once: true });
+			else watch();
+		} else {
+			finished();
 		}
 	}
 
