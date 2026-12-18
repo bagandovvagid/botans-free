@@ -324,7 +324,7 @@ body.menu-open { overflow: hidden; }
 	--dot: var(--text);
 	position: absolute; top: 50%; left: 0; width: 14px; height: 14px; transform-style: preserve-3d;
 	/* Undoes the orbit's spin; the dot inside undoes its tilt, so it always faces
-	   the viewer. Two elements, because Safari drops var() inside keyframes. */
+	   the viewer. Two elements keep the dot round at every point of the turn. */
 	animation: planet-face var(--dur) linear infinite;
 }
 .orbit__planet::before {
