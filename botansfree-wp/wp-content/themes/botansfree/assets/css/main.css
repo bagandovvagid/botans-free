@@ -624,7 +624,8 @@ body.menu-open { overflow: hidden; }
 
 .form-card { padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 80%, transparent); border-color: var(--line-strong); box-shadow: var(--shadow); backdrop-filter: blur(16px); }
 .form-card__title { font-size: 1.5rem; margin-bottom: 24px; }
-.form-card--fallback { display: grid; gap: 16px; justify-items: start; }
+.form-card--telegram { display: grid; gap: 14px; justify-items: stretch; }
+.form-card--telegram .form-card__title { margin-bottom: 0; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field { margin: 0 0 18px; border: 0; padding: 0; min-width: 0; }
 .field__label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.92rem; color: var(--text); padding: 0; }

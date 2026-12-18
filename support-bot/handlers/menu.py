@@ -1,5 +1,5 @@
 from aiogram import F, Router
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 router = Router()
@@ -39,11 +39,13 @@ FAQ = {
 }
 
 
-# порядок = порядок кнопок в каталоге; цена — базовая, «от»
+# порядок = порядок кнопок в каталоге; цена — базовая, «от», как на сайте:
+# меняете цену там — поменяйте и здесь. slug — адрес страницы бота на сайте.
 CATALOG = {
     "support": {
         "name": "Бот поддержки",
-        "price": "от 2 500 ₽",
+        "price": "от 1 300 ₽",
+        "slug": "support-bot",
         "text": (
             "<b>Бот поддержки</b> — первая линия, которая отвечает мгновенно "
             "и ничего не теряет: FAQ, приём заявок, передача менеджеру.\n\n"
@@ -55,7 +57,8 @@ CATALOG = {
     },
     "moderator": {
         "name": "Модератор чата",
-        "price": "от 2 500 ₽",
+        "price": "от 1 300 ₽",
+        "slug": "moderator",
         "text": (
             "<b>Модератор чата</b> — держит порядок круглосуточно: спам "
             "исчезает, нарушители получают ограничения, новичков встречают "
@@ -67,7 +70,8 @@ CATALOG = {
     },
     "broadcast": {
         "name": "Бот рассылок",
-        "price": "от 3 500 ₽",
+        "price": "от 1 700 ₽",
+        "slug": "mailing-bot",
         "text": (
             "<b>Бот рассылок</b> — доносит нужное сообщение до нужных людей "
             "вовремя и без ручной работы: рассылки, автоворонки, статистика.\n\n"
@@ -79,7 +83,8 @@ CATALOG = {
     },
     "archiver": {
         "name": "Бот-архиватор",
-        "price": "от 4 500 ₽",
+        "price": "от 2 500 ₽",
+        "slug": "bot-archiver",
         "text": (
             "<b>Бот-архиватор</b> — ничего не пропадает: сохраняет переписку "
             "и медиа, а когда сообщение удалили или изменили — оригинал "
@@ -92,7 +97,8 @@ CATALOG = {
     },
     "booking": {
         "name": "Бот записи",
-        "price": "от 4 500 ₽",
+        "price": "от 2 500 ₽",
+        "slug": "booking-bot",
         "text": (
             "<b>Бот записи</b> — клиенты записываются сами, без звонков "
             "и ожиданий: календарь свободных окон, напоминания, переносы.\n\n"
@@ -105,7 +111,8 @@ CATALOG = {
     },
     "paywall": {
         "name": "Продажа доступа к каналу",
-        "price": "от 5 000 ₽",
+        "price": "от 2 900 ₽",
+        "slug": "channel-access",
         "text": (
             "<b>Продажа доступа к каналу</b> — продаёт подписку на закрытый "
             "канал и сам следит, чтобы доступ был только у оплативших.\n\n"
@@ -118,7 +125,8 @@ CATALOG = {
     },
     "ai": {
         "name": "ИИ-бот",
-        "price": "от 5 500 ₽",
+        "price": "от 3 400 ₽",
+        "slug": "ai-bot",
         "text": (
             "<b>ИИ-бот</b> — консультант, который не спит: отвечает клиентам "
             "мгновенно на базе ChatGPT и говорит на языке вашего бизнеса.\n\n"
@@ -131,7 +139,8 @@ CATALOG = {
     },
     "community": {
         "name": "Геймификация сообщества",
-        "price": "от 5 500 ₽",
+        "price": "от 2 900 ₽",
+        "slug": "gamification",
         "text": (
             "<b>Геймификация сообщества</b> — превращает чат в игру: участники "
             "зарабатывают баллы, растут в уровнях и соревнуются — активность "
@@ -144,7 +153,8 @@ CATALOG = {
     },
     "shop": {
         "name": "Бот-магазин",
-        "price": "от 7 500 ₽",
+        "price": "от 4 200 ₽",
+        "slug": "shop-bot",
         "text": (
             "<b>Бот-магазин</b> — полноценный магазин внутри Telegram: "
             "от витрины до оплаты, без сайта и приложения.\n\n"
@@ -157,7 +167,8 @@ CATALOG = {
     },
     "monitoring": {
         "name": "Мониторинг и сбор данных",
-        "price": "от 7 500 ₽",
+        "price": "от 4 200 ₽",
+        "slug": "monitoring",
         "text": (
             "<b>Мониторинг и сбор данных</b> — следит за нужными площадками "
             "вместо вас и присылает только то, что подходит под ваши "
@@ -171,7 +182,8 @@ CATALOG = {
     },
     "docs": {
         "name": "ИИ-обработка документов",
-        "price": "от 10 000 ₽",
+        "price": "от 5 900 ₽",
+        "slug": "doc-ai",
         "text": (
             "<b>ИИ-обработка документов</b> — сфотографируйте документ, "
             "и бот сам распознает данные, заполнит шаблон и подготовит "
@@ -185,7 +197,8 @@ CATALOG = {
     },
     "miniapp": {
         "name": "Mini App — приложение в Telegram",
-        "price": "от 15 000 ₽",
+        "price": "от 8 500 ₽",
+        "slug": "mini-app",
         "text": (
             "<b>Mini App</b> — полноценное приложение прямо в Telegram: "
             "кнопки, карточки, каталоги, без установки и регистрации.\n\n"
@@ -197,6 +210,9 @@ CATALOG = {
         ),
     },
 }
+
+# Сайт открывает бота ссылкой t.me/botansfree_bot?start=bot_<slug>
+START_LINKS = {f"bot_{bot['slug']}": bot for bot in CATALOG.values()}
 
 CATALOG_INTRO = (
     "<b>Каталог ботов</b>\n\n"
@@ -214,6 +230,10 @@ def catalog_kb() -> InlineKeyboardMarkup:
     rows.append([InlineKeyboardButton(text="Заказать бота", url=EXPERT_URL)])
     rows.append([InlineKeyboardButton(text="Назад", callback_data="back")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def bot_info_text(bot: dict) -> str:
+    return f"{bot['text']}\n\n<b>Цена:</b> {bot['price']}"
 
 
 def bot_info_kb() -> InlineKeyboardMarkup:
@@ -247,7 +267,11 @@ def faq_list_kb() -> InlineKeyboardMarkup:
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message) -> None:
+async def cmd_start(message: Message, command: CommandObject) -> None:
+    bot = START_LINKS.get(command.args or "")
+    if bot is not None:  # пришли со страницы конкретного бота на сайте
+        await message.answer(bot_info_text(bot), reply_markup=bot_info_kb())
+        return
     await message.answer(WELCOME, reply_markup=main_menu_kb())
 
 
@@ -268,7 +292,7 @@ async def show_bot_info(callback: CallbackQuery) -> None:
     if bot is None:
         await callback.answer()
         return
-    await callback.message.edit_text(bot["text"], reply_markup=bot_info_kb())
+    await callback.message.edit_text(bot_info_text(bot), reply_markup=bot_info_kb())
     await callback.answer()
 
 

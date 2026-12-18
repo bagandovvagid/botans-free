@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 		</nav>
 
 		<div class="site-header__actions">
-			<?php $account = get_page_by_path( 'account' ); ?>
+			<?php $account = bf_accounts_enabled() ? get_page_by_path( 'account' ) : null; ?>
 			<?php if ( $account ) : ?>
 				<a class="theme-toggle account-link" href="<?php echo esc_url( get_permalink( $account ) ); ?>" aria-label="<?php echo is_user_logged_in() ? 'Личный кабинет' : 'Войти в личный кабинет'; ?>" title="<?php echo is_user_logged_in() ? 'Личный кабинет' : 'Войти'; ?>">
 					<?php echo bf_icon( 'user' ); // phpcs:ignore ?>
@@ -51,7 +51,7 @@ defined( 'ABSPATH' ) || exit;
 	</nav>
 	<div class="mobile-menu__footer">
 		<?php echo bf_button( 'Обсудить проект', home_url( '/#lead' ), 'primary' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		<?php echo bf_button( 'Написать в Telegram', bf_tg_url(), 'ghost', 'send', array( 'target' => '_blank', 'rel' => 'noopener' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<?php echo bf_button( 'Написать в Telegram', bf_bot_chat_url( 'menu' ), 'ghost', 'send', array( 'target' => '_blank', 'rel' => 'noopener' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	</div>
 </div>
 
