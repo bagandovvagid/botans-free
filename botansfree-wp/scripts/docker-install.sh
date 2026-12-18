@@ -8,8 +8,15 @@ set -a; . ./.env; set +a
 
 wp() { docker compose exec -T cron wp --path=/var/www/html "$@"; }
 
-# Wait until the WordPress files are in place.
-until docker compose exec -T cron test -f /var/www/html/wp-settings.php; do sleep 2; done
+# Wait until the wordpress container has unpacked all files: only then does its
+# main process become php-fpm. Checking for one file is not enough, the rest may
+# still be on the way.
+tries=0
+until docker compose exec -T wordpress grep -q "php-fpm: master" /proc/1/cmdline < /dev/null; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 90 ] || { echo "WordPress did not start in 3 minutes: docker compose logs wordpress"; exit 1; }
+  sleep 2
+done
 
 if ! wp core is-installed 2>/dev/null; then
   ADMIN_PASS="$(openssl rand -base64 18 | tr -d '/+=')"
