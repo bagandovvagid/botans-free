@@ -152,21 +152,21 @@ nano .env
 На этом сервере уже работает общий nginx из папки `deploy/`. Новый сайт встаёт за ним и не трогает мини-приложение.
 
 1. Узнайте адрес шлюза Docker, через который общий nginx ходит к приложениям. В `deploy/nginx.conf` это `172.18.0.1`.
-2. В `.env` включите две строки: `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml` и `PROXY_BIND=172.18.0.1:8092`. Нужен Docker Compose 2.24.4 или новее.
+2. В `.env` включите две строки: `COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml:docker-compose.small.yml` и `PROXY_BIND=172.18.0.1:8092`. Файл `small` ограничивает память, чтобы сайт не мешал ботам; на просторном сервере его можно убрать. Нужен Docker Compose 2.24.4 или новее (`apt install --no-install-recommends docker-compose-v2`).
 3. Вместо шага 3 выше выполните `docker compose up -d`, затем `./scripts/docker-install.sh`.
 4. Проверьте сайт прямо на сервере, пока домен ещё на GitHub Pages: `curl -I -H 'Host: botansfree.ru' http://172.18.0.1:8092/` должен ответить `200`.
-5. Сделайте копию `deploy/nginx.conf` и добавьте в него блок `botansfree-80` из `docker/nginx/host-proxy.conf.example`. Проверьте и примените: `docker compose exec nginx nginx -t`, потом `docker compose exec nginx nginx -s reload`.
-6. Переключите DNS и сразу получите сертификат из папки `deploy/`:
+5. Чтобы переключить домен без перерыва, создайте временный сертификат в папке `deploy/certbot/conf/temporary/botansfree.ru/` и добавьте в `deploy/nginx.conf` блоки из `docker/nginx/host-proxy.conf.example` с путями к нему. Сначала сделайте копию файла, потом проверьте и примените: `nginx -t`, `nginx -s reload` (через `docker exec deploy_nginx_1`).
+6. Переключите DNS (см. ниже) и получите настоящий сертификат:
 
 ```bash
-docker compose run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d botansfree.ru -d www.botansfree.ru
+docker exec deploy_certbot_1 certbot certonly --webroot -w /var/www/certbot -d botansfree.ru -d www.botansfree.ru
 ```
 
-7. Добавьте блок `botansfree-443`, снова `nginx -t` и `reload`. Между шагами 6 и 7 сайт несколько минут недоступен.
+7. Замените в `deploy/nginx.conf` пути `temporary` на `live`, снова `nginx -t` и `reload`.
 
 ### Cloudflare
 
-DNS домена обслуживает Cloudflare, поэтому записи меняются там, а не у регистратора. В разделе *SSL/TLS* режим должен быть **Full (strict)**: в режиме *Flexible* сайт уйдёт в бесконечную переадресацию. На время получения сертификата удобно выключить оранжевое облако (*DNS only*) и включить его обратно после проверки.
+DNS домена обслуживает Cloudflare, поэтому записи меняются там, а не у регистратора. В разделе *SSL/TLS* режим должен быть **Full (strict)**: в режиме *Flexible* сайт уйдёт в бесконечную переадресацию. Пока на сервере временный сертификат, поставьте **Full** и оставьте оранжевое облако включённым; после получения настоящего переключите на **Full (strict)**.
 
 ## Telegram, оплата, аналитика
 

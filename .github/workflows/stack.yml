@@ -44,7 +44,7 @@ jobs:
           docker network create outer
           GW="$(docker network inspect outer -f '{{(index .IPAM.Config 0).Gateway}}')"
           {
-            echo "COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml"
+            echo "COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml:docker-compose.small.yml"
             echo "PROXY_BIND=$GW:8092"
           } >> .env
           sed "s/172\.18\.0\.1/$GW/g" docker/nginx/host-proxy.conf.example > /tmp/outer.conf
@@ -96,9 +96,13 @@ jobs:
           test "$(docker compose exec -T cron wp option get blogname)" = BotansFree
           docker compose exec -T cron sh -c 'touch /var/backups/wordpress/t && rm /var/backups/wordpress/t'
 
+      - name: Память
+        run: docker stats --no-stream --format "{{.Name}} {{.MemUsage}}"
+
       - name: Журналы при ошибке
         if: failure()
         run: |
           docker compose ps -a
+          docker stats --no-stream
           docker compose logs --tail 60
           docker logs outer 2>&1 | tail -30 || true
