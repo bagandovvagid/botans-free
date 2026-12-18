@@ -32,6 +32,13 @@ function bf_tg_url( string $setting = 'telegram_username', string $fallback = 'b
 	return $user ? 'https://t.me/' . rawurlencode( $user ) : '';
 }
 
+/** Link to the assistant bot; $start tells the bot where the visitor came from. */
+function bf_bot_chat_url( string $start = 'site' ): string {
+	$url   = bf_tg_url( 'support_bot', 'botansfree_bot' );
+	$start = substr( preg_replace( '/[^A-Za-z0-9_-]/', '', $start ), 0, 64 );
+	return $start ? add_query_arg( 'start', $start, $url ) : $url;
+}
+
 function bf_price( float $price, bool $from = true ): string {
 	if ( $price <= 0 ) {
 		return __( 'по запросу', 'botansfree' );
@@ -81,6 +88,11 @@ function bf_lead_topics(): array {
 		return \BotansFree\Core\Modules\Leads::topics();
 	}
 	return array( 'Заказать бота', 'Консультация', 'Другое' );
+}
+
+/** Are client accounts switched on? */
+function bf_accounts_enabled(): bool {
+	return class_exists( '\BotansFree\Core\Modules\Cabinet' ) && \BotansFree\Core\Plugin::is_enabled( \BotansFree\Core\Modules\Cabinet::class );
 }
 
 /** Is the lead form backend available? */

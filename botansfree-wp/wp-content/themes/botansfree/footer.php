@@ -61,7 +61,7 @@ $privacy = bf_privacy_url();
 			<div class="site-footer__col site-footer__cta">
 				<h2 class="site-footer__title">Есть идея бота?</h2>
 				<p>Расскажите о задаче — предложим решение и оценим сроки бесплатно.</p>
-				<?php echo bf_button( 'Оставить заявку', home_url( '/#lead' ), 'primary' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo bf_forms_enabled() ? bf_button( 'Оставить заявку', home_url( '/#lead' ), 'primary' ) : bf_button( 'Написать в Telegram', bf_bot_chat_url( 'footer' ), 'primary', 'send', array( 'target' => '_blank', 'rel' => 'noopener' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</div>
 		</div>
 

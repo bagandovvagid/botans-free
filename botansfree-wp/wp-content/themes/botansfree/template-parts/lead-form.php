@@ -9,13 +9,29 @@ $bot_id  = (int) ( $args['bot_id'] ?? 0 );
 $form_id = $args['id'] ?? 'lead-form';
 $privacy = bf_privacy_url();
 
-if ( ! bf_forms_enabled() ) : ?>
-	<div class="card form-card form-card--fallback">
-		<h3 class="form-card__title">Напишите нам</h3>
-		<p>Быстрее всего — в Telegram. Ответим в течение суток.</p>
-		<?php echo bf_button( 'Написать в Telegram', bf_tg_url(), 'primary', 'send', array( 'target' => '_blank', 'rel' => 'noopener' ) ); // phpcs:ignore ?>
-	</div>
-	<?php
+// The form is switched off: the visitor writes to us in Telegram instead.
+if ( ! bf_forms_enabled() ) :
+	$expert    = ltrim( (string) bf_get( 'telegram_username', 'botans_free' ), '@' );
+	$assistant = ltrim( (string) bf_get( 'support_bot', 'botansfree_bot' ), '@' );
+	$new_tab   = array( 'target' => '_blank', 'rel' => 'noopener' );
+	if ( ! empty( $args['with_calc'] ) ) :
+		?>
+		<div class="form-card--telegram">
+			<p>Откроется чат с @<?php echo esc_html( $expert ); ?>, расчёт уже будет в поле сообщения. Останется нажать «Отправить».</p>
+			<?php echo bf_button( 'Открыть Telegram', bf_tg_url(), 'primary', 'send', $new_tab + array( 'data-calc-telegram' => '' ) ); // phpcs:ignore ?>
+		</div>
+		<?php
+	else :
+		$start = $bot_id ? 'bot_' . get_post_field( 'post_name', $bot_id ) : 'site';
+		?>
+		<div class="card form-card form-card--telegram" id="<?php echo esc_attr( $form_id ); ?>">
+			<h3 class="form-card__title">Напишите нам в Telegram</h3>
+			<p>Бот @<?php echo esc_html( $assistant ); ?> сразу ответит на частые вопросы и подскажет цены. Нужен живой человек — пишите @<?php echo esc_html( $expert ); ?>.</p>
+			<?php echo bf_button( 'Открыть бота', bf_bot_chat_url( $start ), 'primary', 'bot', $new_tab ); // phpcs:ignore ?>
+			<?php echo bf_button( 'Написать человеку', bf_tg_url(), 'ghost', 'send', $new_tab ); // phpcs:ignore ?>
+		</div>
+		<?php
+	endif;
 	return;
 endif;
 ?>

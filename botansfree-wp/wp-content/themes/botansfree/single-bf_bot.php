@@ -128,7 +128,7 @@ while ( have_posts() ) :
 				<div class="lead__copy">
 					<p class="eyebrow reveal">Заказ</p>
 					<h2 class="section__title reveal" id="order-title">Заказать «<?php echo esc_html( $bot['title'] ); ?>»</h2>
-					<p class="section__lead reveal">Оставьте контакт — уточним детали, зафиксируем смету и срок. Консультация бесплатная.</p>
+					<p class="section__lead reveal"><?php echo bf_forms_enabled() ? 'Оставьте контакт' : 'Напишите в Telegram'; ?> — уточним детали, зафиксируем смету и срок. Консультация бесплатная.</p>
 					<ul class="checklist checklist--compact reveal">
 						<li><?php echo bf_icon( 'check' ); // phpcs:ignore ?><span>Ответим в течение суток</span></li>
 						<li><?php echo bf_icon( 'check' ); // phpcs:ignore ?><span>Доработаем под ваши процессы</span></li>

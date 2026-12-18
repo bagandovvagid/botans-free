@@ -130,6 +130,16 @@
 		set('support', [state.support]);
 	}
 
+	// The whole estimate as a ready Telegram message (used when the form is off).
+	function telegramText(q) {
+		const days = `${q.days} ${plural(q.days, 'рабочий день', 'рабочих дня', 'рабочих дней')}`;
+		const rows = q.lines.map(([l, p]) => `• ${l}: ${money(p)}`);
+		q.discounts.forEach(([l, a]) => rows.push(`• ${l}: −${money(a)}`));
+		if (q.urgency[1] > 0) rows.push(`• Сроки «${q.urgency[0]}»: +${money(q.urgency[1])}`);
+		if (q.support[1] > 0) rows.push(`• Поддержка «${q.support[0]}»: ${money(q.support[1])} в месяц`);
+		return ['Здравствуйте! Хочу заказать бота, вот расчёт с сайта:', ...rows, `Итого: ${money(q.total)}, срок ≈ ${days}`].join('\n').replace(/\u00A0/g, ' ');
+	}
+
 	let shown = 0;
 	let raf = 0;
 	function animateTotal(to) {
@@ -169,6 +179,7 @@
 		monthly.hidden = !(q.support[1] > 0);
 		monthly.innerHTML = q.support[1] > 0 ? `${icon('headset')} + поддержка «${esc(q.support[0])}»: ${money(q.support[1])} в месяц` : '';
 		$$('[data-calc-prepay]').forEach((el) => { el.textContent = money(q.prepay); });
+		$$('[data-calc-telegram]').forEach((a) => { a.href = `${a.href.split('?')[0]}?text=${encodeURIComponent(telegramText(q))}`; });
 		$$('[data-calc-dialog-sum]').forEach((el) => { el.textContent = `${q.bot.title}, «${q.isMax ? 'Максимум' : q.tier.label}» — ${money(q.total)}, срок ≈ ${q.days} ${plural(q.days, 'день', 'дня', 'дней')}`; });
 	}
 
