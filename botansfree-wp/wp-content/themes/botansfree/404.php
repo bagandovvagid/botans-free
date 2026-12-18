@@ -8,10 +8,9 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
 <section class="not-found">
-	<div class="page-hero__glow" aria-hidden="true"></div>
 	<div class="container not-found__inner">
 		<img class="not-found__mark" src="<?php echo esc_url( bf_img( 'logo-mark-192.png' ) ); ?>" width="120" height="120" alt="">
-		<p class="not-found__code text-gradient">404</p>
+		<p class="not-found__code">404</p>
 		<h1 class="page-hero__title">Такой страницы нет</h1>
 		<p class="page-hero__text">Возможно, её переместили. Зато бот, который вам нужен, наверняка есть в каталоге.</p>
 		<div class="hero__actions">

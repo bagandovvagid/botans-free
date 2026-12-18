@@ -15,7 +15,6 @@ while ( have_posts() ) :
 	?>
 	<article class="bot-page">
 		<header class="page-hero page-hero--bot">
-			<div class="page-hero__glow" aria-hidden="true"></div>
 			<div class="container bot-page__layout">
 				<div class="bot-page__main">
 					<?php bf_breadcrumbs( array( array( 'Каталог', get_post_type_archive_link( 'bf_bot' ) ), $bot['title'] ) ); ?>
@@ -47,7 +46,7 @@ while ( have_posts() ) :
 				</div>
 
 				<aside class="bot-page__aside">
-					<div class="card order-card reveal" data-spotlight>
+					<div class="card order-card reveal">
 						<p class="order-card__label">Стоимость</p>
 						<p class="order-card__price"><?php echo esc_html( bf_price( $bot['price'] ) ); ?></p>
 						<dl class="order-card__facts">
@@ -58,7 +57,7 @@ while ( have_posts() ) :
 							<div><dt><?php echo bf_icon( 'headset' ); // phpcs:ignore ?>Поддержка</dt><dd>после запуска</dd></div>
 						</dl>
 						<div class="order-card__actions">
-							<?php echo bf_button( 'Заказать бота', '#order', 'primary', 'arrow-right', array( 'data-magnetic' => '' ) ); // phpcs:ignore ?>
+							<?php echo bf_button( 'Заказать бота', '#order', 'primary', 'arrow-right' ); // phpcs:ignore ?>
 							<?php $calc = get_page_by_path( 'calculator' ); ?>
 							<?php if ( $calc ) { echo bf_button( 'Рассчитать стоимость', add_query_arg( 'bot', get_post_field( 'post_name', $bot['id'] ), get_permalink( $calc ) ), 'ghost', 'chart' ); } // phpcs:ignore ?>
 							<?php if ( $bot['demo_url'] ) : ?>

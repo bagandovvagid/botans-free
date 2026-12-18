@@ -14,7 +14,6 @@ defined( 'ABSPATH' ) || exit;
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
-<div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header" data-header>
 	<div class="container site-header__inner">
@@ -37,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php echo bf_icon( 'sun', 'theme-toggle__icon theme-toggle__icon--light' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<?php echo bf_icon( 'moon', 'theme-toggle__icon theme-toggle__icon--dark' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</button>
-			<?php echo bf_button( 'Обсудить проект', home_url( '/#lead' ), 'primary', 'arrow-right', array( 'data-magnetic' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php echo bf_button( 'Обсудить проект', home_url( '/#lead' ), 'primary', '' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<button class="burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню">
 				<span></span><span></span>
 			</button>

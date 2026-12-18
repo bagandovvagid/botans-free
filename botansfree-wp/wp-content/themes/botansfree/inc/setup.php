@@ -63,8 +63,8 @@ add_action(
 add_action(
 	'wp_head',
 	static function () {
-		echo '<meta name="theme-color" content="#05070d" media="(prefers-color-scheme: dark)">' . "\n";
-		echo '<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">' . "\n";
+		echo '<meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)">' . "\n";
+		echo '<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">' . "\n";
 	},
 	1
 );

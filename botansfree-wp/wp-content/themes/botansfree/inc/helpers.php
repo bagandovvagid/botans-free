@@ -27,7 +27,7 @@ function bf_brand(): string {
 }
 
 /** https://t.me/<username> for a username setting. */
-function bf_tg_url( string $setting = 'telegram_username', string $fallback = 'botans_free' ): string {
+function bf_tg_url( string $setting = 'telegram_username', string $fallback = 'botansfree_person' ): string {
 	$user = ltrim( (string) bf_get( $setting, $fallback ), '@' );
 	return $user ? 'https://t.me/' . rawurlencode( $user ) : '';
 }
@@ -104,9 +104,9 @@ function bf_img( string $file ): string {
 	return BF_THEME_URI . '/assets/img/' . $file;
 }
 
-/** Text between *asterisks* is set in the contrasting serif italic. */
+/** Headings from the settings. *Asterisks* used to mark an italic accent; old texts may still have them. */
 function bf_accent( string $text ): string {
-	return preg_replace( '/\*(.+?)\*/u', '<em class="serif">$1</em>', esc_html( $text ) );
+	return esc_html( preg_replace( '/\*(.+?)\*/u', '$1', $text ) );
 }
 
 /** Russian plural: bf_plural( 5, 'день', 'дня', 'дней' ) → «дней». */

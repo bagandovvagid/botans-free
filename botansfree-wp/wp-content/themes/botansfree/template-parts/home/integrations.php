@@ -1,6 +1,6 @@
 <?php
 /**
- * Home: running line of integrations.
+ * Home: running line of services the bots are connected to.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -16,7 +16,7 @@ if ( ! $items ) {
 		<?php for ( $copy = 0; $copy < 2; $copy++ ) : ?>
 			<ul class="marquee__list" <?php echo $copy ? 'aria-hidden="true"' : ''; ?>>
 				<?php foreach ( $items as $item ) : ?>
-					<li><?php echo bf_icon( 'sparkles' ); // phpcs:ignore ?><?php echo esc_html( $item ); ?></li>
+					<li><?php echo esc_html( $item ); ?></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endfor; ?>

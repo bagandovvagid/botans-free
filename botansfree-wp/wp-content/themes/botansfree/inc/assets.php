@@ -60,7 +60,7 @@ add_action(
 	static function () {
 		wp_enqueue_style(
 			'botansfree-fonts',
-			'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap&subset=cyrillic',
+			'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Manrope:wght@600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap&subset=cyrillic',
 			array(),
 			null // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		);
@@ -81,6 +81,9 @@ add_action(
 		}
 		if ( is_page_template( 'page-templates/calculator.php' ) ) {
 			wp_enqueue_script( 'botansfree-calculator', BF_THEME_URI . '/assets/js/calculator.js', array( 'botansfree' ), bf_asset_version( 'assets/js/calculator.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+		if ( is_front_page() ) {
+			wp_enqueue_script( 'botansfree-hero', BF_THEME_URI . '/assets/js/hero3d.js', array(), bf_asset_version( 'assets/js/hero3d.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 		if ( bf_intro_enabled() ) {
 			wp_enqueue_script( 'botansfree-intro', BF_THEME_URI . '/assets/js/intro.js', array(), bf_asset_version( 'assets/js/intro.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );

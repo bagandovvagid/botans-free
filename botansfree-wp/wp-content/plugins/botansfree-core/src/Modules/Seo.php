@@ -131,7 +131,7 @@ final class Seo extends Module {
 			return wp_trim_words( $text, 28, '…' );
 		}
 		if ( is_post_type_archive( 'bf_bot' ) || is_tax( 'bf_bot_cat' ) ) {
-			return 'Готовые сценарии Telegram-ботов с ценами: магазины, запись, рассылки, ИИ-ассистенты, Mini Apps. Доработаем под вашу задачу.';
+			return 'Готовые Telegram-боты с ценами: магазины, запись, рассылки, ИИ-ассистенты, Mini Apps. Доработаем под вашу задачу.';
 		}
 		if ( is_post_type_archive( 'bf_faq' ) ) {
 			return 'Ответы на частые вопросы о разработке Telegram-ботов: сроки, цены, оплата, поддержка и безопасность.';

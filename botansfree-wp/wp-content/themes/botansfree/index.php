@@ -18,7 +18,7 @@ bf_page_hero( $title, is_archive() ? wp_strip_all_tags( get_the_archive_descript
 				while ( have_posts() ) :
 					the_post();
 					?>
-					<article class="card post-card reveal" data-spotlight>
+					<article class="card post-card reveal">
 						<?php if ( has_post_thumbnail() ) : ?>
 							<div class="post-card__media"><?php the_post_thumbnail( 'bf-card', array( 'loading' => 'lazy' ) ); ?></div>
 						<?php endif; ?>

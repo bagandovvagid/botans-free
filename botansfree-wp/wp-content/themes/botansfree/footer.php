@@ -16,7 +16,6 @@ $privacy = bf_privacy_url();
 </main>
 
 <footer class="site-footer">
-	<div class="site-footer__glow" aria-hidden="true"></div>
 	<div class="container">
 		<div class="site-footer__grid">
 			<div class="site-footer__brand">
@@ -41,7 +40,7 @@ $privacy = bf_privacy_url();
 				<h2 class="site-footer__title">Связаться</h2>
 				<ul class="site-footer__list">
 					<?php if ( $tg ) : ?>
-						<li><a href="<?php echo esc_url( $tg ); ?>" target="_blank" rel="noopener">@<?php echo esc_html( ltrim( (string) bf_get( 'telegram_username', 'botans_free' ), '@' ) ); ?></a></li>
+						<li><a href="<?php echo esc_url( $tg ); ?>" target="_blank" rel="noopener">@<?php echo esc_html( ltrim( (string) bf_get( 'telegram_username', 'botansfree_person' ), '@' ) ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( $bot ) : ?>
 						<li><a href="<?php echo esc_url( $bot ); ?>" target="_blank" rel="noopener">Бот-помощник</a></li>
