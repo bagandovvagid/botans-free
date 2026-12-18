@@ -148,30 +148,20 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * Hero: the logo turns slightly after the pointer
+	 * Bot cards lean towards the pointer
 	 * ---------------------------------------------------------------- */
 	if (canHover.matches && !reduceMotion.matches) {
-		const tilt = $('[data-tilt]');
-		const hero = tilt && tilt.closest('.hero');
-		if (tilt && hero) {
-			hero.addEventListener('pointermove', (e) => {
-				const r = hero.getBoundingClientRect();
-				tilt.style.setProperty('--rx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-				tilt.style.setProperty('--ry', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+		$$('[data-tilt-card]').forEach((card) => {
+			card.addEventListener('pointermove', (e) => {
+				const r = card.getBoundingClientRect();
+				card.style.setProperty('--rx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+				card.style.setProperty('--ry', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
 			}, { passive: true });
-			hero.addEventListener('pointerleave', () => {
-				tilt.style.setProperty('--rx', 0);
-				tilt.style.setProperty('--ry', 0);
+			card.addEventListener('pointerleave', () => {
+				card.style.removeProperty('--rx');
+				card.style.removeProperty('--ry');
 			});
-		}
-	}
-
-	/* ------------------------------------------------------------------
-	 * Hero: orbits stop while they are off screen
-	 * ---------------------------------------------------------------- */
-	const scene = $('[data-hero-scene]');
-	if (scene && 'IntersectionObserver' in window) {
-		new IntersectionObserver(([entry]) => scene.classList.toggle('is-paused', !entry.isIntersecting)).observe(scene);
+		});
 	}
 
 	/* ------------------------------------------------------------------

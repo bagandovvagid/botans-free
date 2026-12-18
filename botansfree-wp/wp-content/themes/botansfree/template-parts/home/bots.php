@@ -40,7 +40,7 @@ $total = (int) wp_count_posts( 'bf_bot' )->publish;
 		<div class="bento">
 			<?php
 			foreach ( $featured as $i => $post ) {
-				get_template_part( 'template-parts/bot-card', null, array( 'bot' => bf_bot( $post ), 'class' => 0 === $i ? 'bento__wide' : '', 'shot' => 0 === $i ) );
+				get_template_part( 'template-parts/bot-card', null, array( 'bot' => bf_bot( $post ), 'class' => 0 === $i ? 'bento__wide' : '' ) );
 			}
 			?>
 		</div>

@@ -46,10 +46,3 @@ foreach ( $texts as $key => [ $before, $after ] ) {
 if ( $changed ) {
 	update_option( 'botansfree_settings', $settings );
 }
-
-// A real screenshot for the first card on the home page.
-$archiver = get_page_by_path( 'bot-archiver', OBJECT, 'bf_bot' );
-$shot     = get_posts( array( 'post_type' => 'attachment', 'meta_key' => '_bf_source_file', 'meta_value' => 'archiver-edited.png', 'numberposts' => 1, 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
-if ( $archiver && $shot && ! has_post_thumbnail( $archiver ) ) {
-	set_post_thumbnail( $archiver, (int) $shot[0] );
-}

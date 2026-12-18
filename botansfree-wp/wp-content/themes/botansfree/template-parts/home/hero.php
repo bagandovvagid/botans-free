@@ -39,25 +39,9 @@ $catalog = post_type_exists( 'bf_bot' ) ? get_post_type_archive_link( 'bf_bot' )
 		</div>
 
 		<div class="hero__visual" data-tilt>
-			<div class="hero__mark" aria-hidden="true">
-				<div class="hero__scene" data-hero-scene>
-					<!-- Two tilted orbits share one 3D space with the logo: their near half
-					     passes in front of it, the far half behind it. -->
-					<div class="orbit orbit--a">
-						<div class="orbit__spin">
-							<span class="orbit__ring"></span>
-							<span class="orbit__planet"></span>
-						</div>
-					</div>
-					<img class="hero__logo" src="<?php echo esc_url( bf_img( 'logo-mark.webp' ) ); ?>" width="360" height="360" alt="" fetchpriority="high">
-					<div class="orbit orbit--b">
-						<div class="orbit__spin">
-							<span class="orbit__ring"></span>
-							<span class="orbit__planet orbit__planet--sm"></span>
-							<span class="orbit__planet orbit__planet--far"></span>
-						</div>
-					</div>
-				</div>
+			<div class="hero__stage" data-hero-3d aria-hidden="true">
+				<img class="hero__logo" src="<?php echo esc_url( bf_img( 'logo-mark.webp' ) ); ?>" width="360" height="360" alt="" fetchpriority="high">
+				<canvas class="hero__canvas" width="10" height="10"></canvas>
 			</div>
 
 			<div class="chat" aria-label="Пример диалога с ботом" role="img">
@@ -78,6 +62,11 @@ $catalog = post_type_exists( 'bf_bot' ) ? get_post_type_archive_link( 'bf_bot' )
 					<?php echo bf_icon( 'send' ); // phpcs:ignore ?>
 				</div>
 			</div>
+
+			<div class="float-chip float-chip--1" aria-hidden="true"><?php echo bf_icon( 'zap' ); // phpcs:ignore ?> Ответ за секунду</div>
+			<div class="float-chip float-chip--2" aria-hidden="true"><?php echo bf_icon( 'credit-card' ); // phpcs:ignore ?> Оплата в чате</div>
+			<div class="float-chip float-chip--3" aria-hidden="true"><?php echo bf_icon( 'clock' ); // phpcs:ignore ?> Работает 24/7</div>
+			<button class="hero__ask" type="button" data-tilt-ask hidden><?php echo bf_icon( 'smartphone' ); // phpcs:ignore ?> Включить наклон</button>
 		</div>
 	</div>
 </section>

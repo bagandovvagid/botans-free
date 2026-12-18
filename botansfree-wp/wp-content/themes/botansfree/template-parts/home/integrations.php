@@ -1,6 +1,6 @@
 <?php
 /**
- * Home: services the bots are connected to.
+ * Home: running line of services the bots are connected to.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,13 +10,15 @@ if ( ! $items ) {
 	return;
 }
 ?>
-<section class="integrations" aria-label="Интеграции">
-	<div class="container integrations__inner">
-		<p class="integrations__label">Подключаем к ботам</p>
-		<ul class="integrations__list">
-			<?php foreach ( $items as $item ) : ?>
-				<li><?php echo esc_html( $item ); ?></li>
-			<?php endforeach; ?>
-		</ul>
+<section class="marquee" aria-label="Интеграции">
+	<p class="marquee__label">Подключаем</p>
+	<div class="marquee__track">
+		<?php for ( $copy = 0; $copy < 2; $copy++ ) : ?>
+			<ul class="marquee__list" <?php echo $copy ? 'aria-hidden="true"' : ''; ?>>
+				<?php foreach ( $items as $item ) : ?>
+					<li><?php echo esc_html( $item ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endfor; ?>
 	</div>
 </section>

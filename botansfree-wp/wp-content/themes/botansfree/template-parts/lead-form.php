@@ -25,7 +25,7 @@ if ( ! bf_forms_enabled() ) :
 		$start = $bot_id ? 'bot_' . get_post_field( 'post_name', $bot_id ) : 'site';
 		?>
 		<div class="card form-card form-card--telegram" id="<?php echo esc_attr( $form_id ); ?>">
-			<h3 class="form-card__title">Напишите нам в Telegram</h3>
+			<?php printf( '<%1$s class="form-card__title">Напишите нам в Telegram</%1$s>', is_page_template( 'page-templates/contacts.php' ) ? 'h2' : 'h3' ); ?>
 			<p>Бот @<?php echo esc_html( $assistant ); ?> сразу ответит на частые вопросы и подскажет цены. Нужен живой человек — пишите @<?php echo esc_html( $expert ); ?>.</p>
 			<?php echo bf_button( 'Открыть бота', bf_bot_chat_url( $start ), 'primary', 'bot', $new_tab ); // phpcs:ignore ?>
 			<?php echo bf_button( 'Написать человеку', bf_tg_url(), 'ghost', 'send', $new_tab ); // phpcs:ignore ?>

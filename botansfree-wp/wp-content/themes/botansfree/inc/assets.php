@@ -82,6 +82,9 @@ add_action(
 		if ( is_page_template( 'page-templates/calculator.php' ) ) {
 			wp_enqueue_script( 'botansfree-calculator', BF_THEME_URI . '/assets/js/calculator.js', array( 'botansfree' ), bf_asset_version( 'assets/js/calculator.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
+		if ( is_front_page() ) {
+			wp_enqueue_script( 'botansfree-hero', BF_THEME_URI . '/assets/js/hero3d.js', array(), bf_asset_version( 'assets/js/hero3d.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
 		if ( bf_intro_enabled() ) {
 			wp_enqueue_script( 'botansfree-intro', BF_THEME_URI . '/assets/js/intro.js', array(), bf_asset_version( 'assets/js/intro.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}

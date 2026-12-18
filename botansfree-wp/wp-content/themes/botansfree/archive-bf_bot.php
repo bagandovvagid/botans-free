@@ -38,6 +38,7 @@ bf_page_hero(
 			)
 		);
 		?>
+		<h2 class="screen-reader-text">Все боты</h2>
 		<div class="grid-cards" data-catalog <?php echo $current ? 'data-initial-filter="' . esc_attr( $current->slug ) . '"' : ''; ?> aria-live="polite">
 			<?php
 			foreach ( $bots as $post ) {
@@ -45,7 +46,6 @@ bf_page_hero(
 			}
 			?>
 			<article class="card bot-card bot-card--custom reveal" data-always>
-				<span class="icon-tile"><?php echo bf_icon( 'sparkles' ); // phpcs:ignore ?></span>
 				<h3 class="bot-card__title">Не нашли свой сценарий?</h3>
 				<p class="bot-card__text">Соберём бота под вашу задачу с нуля — опишите её в двух словах.</p>
 				<?php echo bf_button( 'Обсудить задачу', '#lead', 'primary' ); // phpcs:ignore ?>

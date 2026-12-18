@@ -44,7 +44,7 @@ $split  = static function ( string $text ): string {
 						<rect data-intro-fill width="512" height="512" fill="#fff" opacity="0"/>
 					</mask>
 				</defs>
-				<image href="<?php echo esc_url( bf_img( 'logo-mark-512.png' ) ); ?>" width="512" height="512" mask="url(#bfi-mask)"/>
+				<image href="<?php echo esc_url( bf_img( 'logo-mark.webp' ) ); ?>" width="512" height="512" mask="url(#bfi-mask)"/>
 			</svg>
 		</div>
 		<p class="intro__word" data-intro-word>
@@ -52,5 +52,4 @@ $split  = static function ( string $text ): string {
 		</p>
 		<p class="intro__tagline" data-intro-tagline><?php echo bf_accent( (string) bf_get( 'intro_tagline', 'Telegram-боты под ключ' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 	</div>
-	<button class="intro__skip" type="button" data-intro-skip>Пропустить заставку</button>
 </div>
